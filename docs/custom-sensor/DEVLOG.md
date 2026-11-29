@@ -282,4 +282,15 @@ erst nach dem Commit feststeht.
   die Falle bleibt vorerst im Basis-Env, beim Weidezaun Umzug nach `_trap` prüfen).
 - OPEN.md: Abschnitt „Wiederaufnahme“ mit dem nächsten Schritt (Hardwaretest), der Vorbereitung und dem Befehl.
 - Keine Code-Änderung. Pausiert, weil die Testschaltung erst aufgebaut wird.
+- Commit: `c204b92ad`.
+
+## 2026-11-29 – Windsensor Schritt 4: Hardwaretest
+- Neues Board, geflasht `seeed_xiao_nrf52840_kit_wind` (`2.7.26.c204b92`, Nur-Log, 5-min-Takt). SX1262 OK, Modul aktiv,
+  Pins EN P0.02 / TX P1.11 / RX P1.12. Vorab gemessen (Nutzer): Modul-VCC und Modul-TX je 3,3 V.
+- Ohne TX/RX: nur `timeout, got 0 bytes` (Gegenprobe). Modul-TX → D7 / RX → D6: 0/60 gültig.
+  **Getauscht (TX → D6, RX → D7): drei Fenster mit je 60/60 gültig, CRC immer richtig** ✅
+- N/O/S/W von Hand (Delle = Nord, Uhrzeigersinn, Spitze), Mittelwerte: 218,5° / 314,3° / 38,5° / 134,7°.
+  - Skalierung **0,1°** ✅ (Vierteldrehung ≈ 900), Drehsinn **im Uhrzeigersinn steigend** ✅
+  - Nullpunkt **passt nicht**: mittlerer Versatz 221,5°. Nachmessung über der Delle: rund 211–214°, gegenüber 30–36°.
+- Vektor-Mittel plausibel (`d=213` bei doppelter Zeit über der Delle). Batteriewert im USB-Betrieb weiter Rauschen.
 - Commit: dieser Commit (Hash im nächsten Eintrag).

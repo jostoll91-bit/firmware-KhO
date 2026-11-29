@@ -111,3 +111,9 @@ Kurz und mit Begründung. Basis: Firmware v2.7.26, Board `seeed_xiao_nrf52840_ki
   Werte als "Akku ?" ausgeben): **nicht umgesetzt.** Grund: Es ist kein Akku verfügbar, alles läuft im USB-Betrieb.
   Der Akkuwert ist dort Rauschen, wird aber nirgends ausgewertet (HA wertet nur den Teil vor `|` aus, der
   Fallen-Knoten ist von der Akku-Regel ausgeschlossen). Das Rauschen stört nicht. **Bei echtem Akku neu bewerten.**
+
+## Windsensor: Skalierung und Nullpunkt (2026-11-29)
+- **Skalierung 0,1°** (`WIND_RAW_PER_DEGREE 10`): am Sensor gemessen, das Datenblatt-Beispiel (1°) ist falsch.
+- **Nullpunkt per `WIND_OFFSET_DEG` im Code** (kommt in Schritt 5) statt mechanisch: An der Fahne ist keine Schraube
+  zu sehen, zum Verstellen müsste man sie zerlegen. Pfeil und Delle am Sockel bleiben die Nordmarke.
+  Der Wert gilt nur für dieses Exemplar.

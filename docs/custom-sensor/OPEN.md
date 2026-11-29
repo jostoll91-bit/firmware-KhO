@@ -1,28 +1,9 @@
 # Offene Punkte und Ideen
 
-## Wiederaufnahme (Stand 2026-11-25, pausiert für den Aufbau der Testschaltung)
-**Nächster Schritt: Windsensor Schritt 4, Hardwaretest im Nur-Log-Modus mit 5-min-Takt** (Details in PLAN.md).
-Die Firmware ist fertig (Commit `cb87c8daf`). Das Wind-Env sendet nichts, es loggt nur (`CUSTOM_SENSOR_LOG_ONLY=1`).
-
-Vorbereitung (Nutzer):
-1. Gerät: `position.gps_mode = NOT_PRESENT` (Pflicht, sonst schaltet sich das Modul mit LOG_ERROR ab),
-   Primary-Channel privat.
-2. RS485-Modul mit 3,3 V versorgen und die Spannung an Modul-TX gegen GND messen (≤ 3,3 V). Erst dann anschließen.
-3. Verdrahtung: Modul-VCC → 3V3, GND → GND, Modul-TX → D7, Modul-RX → D6, A/B → Fahne.
-4. Fahne vorerst direkt an 5 V (5V/USB-Pin des XIAO), noch ohne Step-up. EN an D0 bleibt im Test unbenutzt.
-5. Pfeil am Sockel nach Nord, damit N/O/S/W gedreht werden können.
-6. Dann melden: „Board ist angeschlossen“.
-
-Bauen und flashen (Claude, erst nach der Meldung):
-```
-PLATFORMIO_BUILD_FLAGS="-DWIND_REPORT_INTERVAL_MS=300000" pio run -e seeed_xiao_nrf52840_kit_wind -t upload --upload-port /dev/ttyACM0
-```
-Log im Hintergrund mitschneiden:
-`~/.platformio/penv/bin/python -I docs/custom-sensor/tools/serlog.py /dev/ttyACM0 <sek> <datei>`.
-Erstes Fenster 60 s nach dem Boot, dann alle 5 min. Erwartete Log-Zeilen: `Wind: request 04 03 00 00 00 01 84 5f`,
-`Wind: raw=…` bzw. `Wind: timeout, got N bytes: …`, am Ende `Wind: window done, x/60 valid, d=…`.
-Ablauf: keine Antwort → TX/RX tauschen, dann A/B. Danach Fahne nacheinander auf N, O, S, W, Rohwerte notieren
-(Skalierung 900 oder 90 bei Ost? Drehsinn? Nullpunkt?).
+## Wiederaufnahme (Stand 2026-11-29)
+Windsensor Schritt 4 ist erledigt. **Nächster Schritt: Schritt 5** (PLAN.md): Nullpunkt nachmessen, `WIND_OFFSET_DEG`
+einbauen, dann `CUSTOM_SENSOR_LOG_ONLY` entfernen. Vorher muss der Primary-Channel privat sein.
+Auf dem Board läuft die Log-Version mit 5-min-Takt. Verdrahtung: Modul-TX → D6, Modul-RX → D7 (WINDSENSOR.md).
 
 ## Batterie / USB
 - **Test mit echtem Akku zurückgestellt (kein Akku verfügbar).** Alles läuft im USB-Betrieb. Der Akkuwert im Text
@@ -85,8 +66,8 @@ Ablauf: keine Antwort → TX/RX tauschen, dann A/B. Danach Fahne nacheinander au
 
 ## Windsensor
 - **`-DCUSTOM_SENSOR_LOG_ONLY=1` im Wind-Env** in Schritt 5 entfernen, sonst sendet der Windsensor nie.
-- **Skalierung, Drehsinn und Nullpunkt** im Hardwaretest (Schritt 4) klären: Fahne auf N/O/S/W, Rohwerte loggen.
-  Das Datenblatt widerspricht sich (0,1° laut Tabelle, 1° laut Beispiel).
+- **Nullpunkt genau nachmessen** (Spitze sorgfältig über die Delle). Zwei Runden ergaben 221,5° und rund 212°.
+  Streuung laut Nutzer vom Zielen mit der Hand, die Fahne rutscht nicht. Magnete in der Nähe: noch nicht abgefragt.
 - **R2 auf dem Wio-SX1262-Board auslöten? (Entscheidung Nutzer, Schritt 6).** An D0 (EN des Step-ups) hängen
   R2 = 10 kΩ Pull-up nach 3V3 und Taster K1 nach GND. Folgen, wenn R2 bleibt:
   - Solange der Sensor aus ist (D0 LOW), fließen dauernd **~330 µA** durch R2 (~8 mAh/Tag).

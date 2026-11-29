@@ -1,6 +1,6 @@
 # Plan Windsensor (Schritte 1–6)
 
-**Status:** Freigegeben am 2026-11-25. Schritte 1–3 erledigt (Doku, Basis, Windmodul im Log-Modus), als Nächstes kommt Schritt 4 (Hardwaretest).
+**Status:** Freigegeben am 2026-11-25. Schritte 1–4 erledigt (Doku, Basis, Windmodul, Hardwaretest), als Nächstes kommt Schritt 5.
 Der Fallenmelder ist fertig und am Board getestet. Sein Plan (Schritte 1–3) steht in der Git-Historie
 (PLAN.md bis Commit `dd608a154`). Was gebaut wurde, steht in DECISIONS.md und DEVLOG.md.
 
@@ -100,9 +100,9 @@ gegenprüfen.
   - Pro Fenster: `Wind: window done, %u/%u valid, d=%d`.
 - Danach **beide Envs bauen** und die Größe messen (Falle muss gleich bleiben wie nach Schritt 2).
 
-## Schritt 4: Erster Hardwaretest (nur nach „Board ist angeschlossen“)
-- **Aufbau:** Fahne direkt an 5 V (USB-Pin des XIAO), noch ohne Step-up. RS485-Modul an 3V3. Modul-TX → D7,
-  Modul-RX → D6, A/B zur Fahne. Vorher die TX-Spannung des Moduls messen (≤ 3,3 V).
+## Schritt 4: Erster Hardwaretest ✅ (Ergebnis im DEVLOG)
+- **Aufbau:** Fahne direkt an 5 V (USB-Pin des XIAO), noch ohne Step-up. RS485-Modul an 3V3. Modul-TX → D6,
+  Modul-RX → D7 (im Test so ermittelt), A/B zur Fahne. Vorher die TX-Spannung des Moduls messen (≤ 3,3 V).
 - **Gerät:** `gps_mode = NOT_PRESENT`, Primary-Channel privat.
 - **Flash:** `pio run -e seeed_xiao_nrf52840_kit_wind -t upload --upload-port /dev/ttyACM0`, im Log-Modus.
   Für schnellere Fenster einmalig mit `PLATFORMIO_BUILD_FLAGS="-DWIND_REPORT_INTERVAL_MS=300000"` (5 min) bauen.
@@ -119,8 +119,9 @@ gegenprüfen.
 - Ergebnis ins DEVLOG, die Entscheidung zur Skalierung ins DECISIONS.
 
 ## Schritt 5: Senden einschalten, Skalierung festlegen
-- `WIND_RAW_PER_DEGREE` nach dem Testergebnis setzen. Passen Drehsinn oder Nullpunkt nicht, minimal mit eigenem
-  Flag korrigieren (z. B. `WIND_OFFSET_DEG`), nur wenn der Test das verlangt.
+- `WIND_RAW_PER_DEGREE` bleibt 10, Drehsinn passt. Nullpunkt passt nicht: eigenes Flag `WIND_OFFSET_DEG`
+  (Anzeige an der Nordmarke, wird vom Ergebnis abgezogen). Wert vorher genau nachmessen.
+- Vor dem Einschalten des Sendens: Primary-Channel privat.
 - `-DCUSTOM_SENSOR_LOG_ONLY=1` aus dem Wind-Env entfernen.
 - Board-Test: `WIND d=… bat=…` erscheint in der App und kommt in HA an. Einmal die Fahne abziehen →
   `WIND d=ERR bat=…`.
