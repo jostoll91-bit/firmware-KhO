@@ -9,7 +9,7 @@
  *
  * Wiring (default):
  *   - RS485-TTL module (MAX485, automatic direction control, no DE/RE pin) powered from XIAO 3V3.
- *     Module TX -> D7 (XIAO RX), module RX -> D6 (XIAO TX). These are the Serial1 (GPS UART) pins of
+ *     Module TX -> D6, module RX -> D7 (same names, verified on the board). These are the Serial1 (GPS UART) pins of
  *     the kit variant, so position.gps_mode must be NOT_PRESENT.
  *   - Wind vane powered by a 5 V step-up whose EN input is driven by WIND_EN_PIN (HIGH = on).
  *     Note: on the Wio-SX1262 for XIAO board, D0 has a 10 kOhm pull-up (R2) and the user button (K1).
@@ -32,9 +32,15 @@
 #define WIND_MODBUS_ADDR 0x04
 #endif
 
-// Raw register units per degree. Datasheet table: 0.1 deg (=10), datasheet example: 1 deg (=1). Verify on hardware.
+// Raw register units per degree. 0.1 deg (=10) verified on hardware (the datasheet example with 1 deg is wrong).
 #ifndef WIND_RAW_PER_DEGREE
 #define WIND_RAW_PER_DEGREE 10
+#endif
+
+// Vane reading (degrees, 0..359) when its tip points to the north mark on the housing; subtracted from the result.
+// Differs per unit, set it in the environment.
+#ifndef WIND_OFFSET_DEG
+#define WIND_OFFSET_DEG 0
 #endif
 
 #ifndef WIND_BAUD
@@ -64,6 +70,7 @@
 #define WIND_REPORT_INTERVAL_MS (30 * 60 * 1000UL)
 #endif
 
+static_assert(WIND_OFFSET_DEG >= 0 && WIND_OFFSET_DEG < 360, "WIND_OFFSET_DEG must be 0..359");
 static_assert(WIND_SAMPLE_MS > WIND_RESPONSE_TIMEOUT_MS, "WIND_SAMPLE_MS must be longer than WIND_RESPONSE_TIMEOUT_MS");
 static_assert(WIND_REPORT_INTERVAL_MS > WIND_WARMUP_MS + WIND_WINDOW_MS, "report interval must be longer than one window");
 

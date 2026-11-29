@@ -8,7 +8,7 @@ Modul `WindSensorModule` auf der gemeinsamen Basis `CustomSensorModule`.
 - Version RS485 / Modbus RTU
 - Versorgung DC 5–24 V, Leistung ≤ 0,15 W, Ansprechzeit ≤ 0,5 s, Betrieb −40 bis +60 °C
 - Montage: Pfeil am Sockel nach **geografisch Nord** ausrichten. An derselben Stelle ist eine Delle im Gehäuse.
-  Dieses Exemplar zeigt dort nicht 0°, sondern rund 212–221° → Korrektur per `WIND_OFFSET_DEG` (Schritt 5).
+  Dieses Exemplar zeigt dort nicht 0°, sondern rund 213,7° → Korrektur `WIND_OFFSET_DEG=214`.
 
 ## Modbus (Werkseinstellung laut Datenblatt)
 - 9600 Baud, 8N1

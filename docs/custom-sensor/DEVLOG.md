@@ -293,4 +293,20 @@ erst nach dem Commit feststeht.
   - Skalierung **0,1°** ✅ (Vierteldrehung ≈ 900), Drehsinn **im Uhrzeigersinn steigend** ✅
   - Nullpunkt **passt nicht**: mittlerer Versatz 221,5°. Nachmessung über der Delle: rund 211–214°, gegenüber 30–36°.
 - Vektor-Mittel plausibel (`d=213` bei doppelter Zeit über der Delle). Batteriewert im USB-Betrieb weiter Rauschen.
+- Commit: `7c00f0012`.
+
+## 2026-11-29 – Windsensor Schritt 5: Offset und Senden (gebaut, Board-Test noch NICHT abgeschlossen)
+- **Nullpunkt-Nachmessung:**
+  - Fenster 17:48: auf der Delle **213,5–214,3°** (Ende des Fensters). Rund 40 s bei 76,4° und das Drehen davor und
+    danach verworfen (vermutlich beim Aufbauen).
+  - Fenster 17:53: um 180° gedreht **33,2–33,3°**, 60/60 gültig, entspricht 213,3°.
+  - Mittel ≈ 213,7° → **Offset 214°**.
+- Neues Flag `WIND_OFFSET_DEG` (Standard 0, im Wind-Env 214), `CUSTOM_SENSOR_LOG_ONLY` aus dem Wind-Env entfernt,
+  Verdrahtungskommentar im Header korrigiert.
+- Builds: beide SUCCESS. Flash (text+data) Falle 726 344 B (unverändert), Wind 727 592 B (+256 B). RAM unverändert
+  (235 520 B).
+- Am Board bisher nur ein kurzer Test: geflasht 17:59 mit 5-min-Takt (`2.7.26.7c00f00` + Änderungen dieses Commits).
+  Erstes Fenster 60/60, `WIND d=180 bat=72%` um ca. 18:02 gesendet, implicit ACK nach ca. 3 s.
+- **Noch nicht getestet:** `d≈0` (Spitze auf Delle), `d=ERR`, Ankunft in App/HA, Endversion mit 30-min-Takt.
+- Pausiert bis 2026-11-30.
 - Commit: dieser Commit (Hash im nächsten Eintrag).

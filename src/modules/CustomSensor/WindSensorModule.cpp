@@ -138,8 +138,8 @@ int32_t WindSensorModule::finishWindow()
         lastDirection = -1;
     } else {
         // Vector mean: 350 and 10 degrees give 0, not 180.
-        float deg = atan2f(sumSin, sumCos) * 180.0f / kPi;
-        if (deg < 0)
+        float deg = atan2f(sumSin, sumCos) * 180.0f / kPi - WIND_OFFSET_DEG;
+        while (deg < 0)
             deg += 360.0f;
         lastDirection = (int16_t)((int)(deg + 0.5f) % 360);
     }

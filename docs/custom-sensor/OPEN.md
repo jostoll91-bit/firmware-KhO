@@ -1,9 +1,19 @@
 # Offene Punkte und Ideen
 
-## Wiederaufnahme (Stand 2026-11-29)
-Windsensor Schritt 4 ist erledigt. **Nächster Schritt: Schritt 5** (PLAN.md): Nullpunkt nachmessen, `WIND_OFFSET_DEG`
-einbauen, dann `CUSTOM_SENSOR_LOG_ONLY` entfernen. Vorher muss der Primary-Channel privat sein.
-Auf dem Board läuft die Log-Version mit 5-min-Takt. Verdrahtung: Modul-TX → D6, Modul-RX → D7 (WINDSENSOR.md).
+## Wiederaufnahme (Stand 2026-11-29, pausiert bis 2026-11-30)
+Schritt 5 ist gebaut, der Board-Test ist nicht abgeschlossen. **Achtung:** Auf dem Board ist schon die sendende Version
+mit 5-min-Takt. Es sendet, sobald es Strom hat, deshalb erst nach Punkt 1 wieder anstecken.
+1. **Nutzer prüft vorher HA** (Akku-Regel, Push-Regeln) und schließt den Knoten gegebenenfalls aus.
+2. **Flashen mit 5-min-Takt** (vorher fragen; nur nötig, wenn diese Version nicht mehr auf dem Board ist):
+   ```
+   PLATFORMIO_BUILD_FLAGS="-DWIND_REPORT_INTERVAL_MS=300000" pio run -e seeed_xiao_nrf52840_kit_wind -t upload --upload-port /dev/ttyACM0
+   ```
+   Test, jeweils auch in App und HA nachsehen:
+   - `d=179` (Spitze gegenüber Delle; am 29.11. kam `d=180`, ±2 ist in Ordnung)
+   - `d≈0` (Spitze auf Delle)
+   - `d=ERR`: A/B direkt nach einer Meldung abziehen, also vor dem nächsten Fenster. Claude sagt an, wann.
+3. **Endversion mit 30-min-Takt** (ohne Zusatz-Flag) bauen, flashen (vorher fragen), committen.
+4. HA-Automation für den Windsensor anlegen (siehe Abschnitt HomeAssistant).
 
 ## Batterie / USB
 - **Test mit echtem Akku zurückgestellt (kein Akku verfügbar).** Alles läuft im USB-Betrieb. Der Akkuwert im Text
@@ -18,6 +28,7 @@ Auf dem Board läuft die Log-Version mit 5-min-Takt. Verdrahtung: Modul-TX → D
   müsste dafür erst eingerichtet werden, bei den eigenen Geräten ist er nicht vorgesehen.
 
 ## HomeAssistant
+- **HA-Automation für den Windsensor anlegen** (offen). Was sie tun soll, wird noch festgelegt.
 - Erledigt: Die Fallen-Automatisierung ist umgestellt, ntfy liefert 🚨 bei `ZU (gefangen oder Kabelbruch)` und ✅ bei
   `Falle jetzt OFFEN`. Beispiel mit Platzhaltern: `homeassistant-example.yaml`.
 - **Lebenszeichen-Alarm:** Beispiel erstellt (`homeassistant-heartbeat-example.yaml`, >13 h ohne `Falle `-Meldung,
@@ -65,9 +76,6 @@ Auf dem Board läuft die Log-Version mit 5-min-Takt. Verdrahtung: Modul-TX → D
   **Laut Nutzer in der App korrigiert (2026-11-25).** Beim nächsten Boot-Log gegenprüfen.
 
 ## Windsensor
-- **`-DCUSTOM_SENSOR_LOG_ONLY=1` im Wind-Env** in Schritt 5 entfernen, sonst sendet der Windsensor nie.
-- **Nullpunkt genau nachmessen** (Spitze sorgfältig über die Delle). Zwei Runden ergaben 221,5° und rund 212°.
-  Streuung laut Nutzer vom Zielen mit der Hand, die Fahne rutscht nicht. Magnete in der Nähe: noch nicht abgefragt.
 - **R2 auf dem Wio-SX1262-Board auslöten? (Entscheidung Nutzer, Schritt 6).** An D0 (EN des Step-ups) hängen
   R2 = 10 kΩ Pull-up nach 3V3 und Taster K1 nach GND. Folgen, wenn R2 bleibt:
   - Solange der Sensor aus ist (D0 LOW), fließen dauernd **~330 µA** durch R2 (~8 mAh/Tag).

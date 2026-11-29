@@ -1,6 +1,6 @@
 # Plan Windsensor (Schritte 1–6)
 
-**Status:** Freigegeben am 2026-11-25. Schritte 1–4 erledigt (Doku, Basis, Windmodul, Hardwaretest), als Nächstes kommt Schritt 5.
+**Status:** Freigegeben am 2026-11-25. Schritte 1–4 erledigt (Doku, Basis, Windmodul, Hardwaretest), Schritt 5 gebaut, Board-Test offen (OPEN.md).
 Der Fallenmelder ist fertig und am Board getestet. Sein Plan (Schritte 1–3) steht in der Git-Historie
 (PLAN.md bis Commit `dd608a154`). Was gebaut wurde, steht in DECISIONS.md und DEVLOG.md.
 
@@ -118,9 +118,9 @@ gegenprüfen.
     - **Nullpunkt:** N ≈ 0, wenn der Pfeil am Sockel nach Nord zeigt.
 - Ergebnis ins DEVLOG, die Entscheidung zur Skalierung ins DECISIONS.
 
-## Schritt 5: Senden einschalten, Skalierung festlegen
+## Schritt 5: Senden einschalten, Nullpunkt korrigieren (gebaut, Board-Test offen)
 - `WIND_RAW_PER_DEGREE` bleibt 10, Drehsinn passt. Nullpunkt passt nicht: eigenes Flag `WIND_OFFSET_DEG`
-  (Anzeige an der Nordmarke, wird vom Ergebnis abgezogen). Wert vorher genau nachmessen.
+  (Anzeige an der Nordmarke, wird vom Ergebnis abgezogen). Gemessen: 214.
 - Vor dem Einschalten des Sendens: Primary-Channel privat.
 - `-DCUSTOM_SENSOR_LOG_ONLY=1` aus dem Wind-Env entfernen.
 - Board-Test: `WIND d=… bat=…` erscheint in der App und kommt in HA an. Einmal die Fahne abziehen →

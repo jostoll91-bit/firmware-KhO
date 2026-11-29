@@ -114,6 +114,7 @@ Kurz und mit Begründung. Basis: Firmware v2.7.26, Board `seeed_xiao_nrf52840_ki
 
 ## Windsensor: Skalierung und Nullpunkt (2026-11-29)
 - **Skalierung 0,1°** (`WIND_RAW_PER_DEGREE 10`): am Sensor gemessen, das Datenblatt-Beispiel (1°) ist falsch.
-- **Nullpunkt per `WIND_OFFSET_DEG` im Code** (kommt in Schritt 5) statt mechanisch: An der Fahne ist keine Schraube
-  zu sehen, zum Verstellen müsste man sie zerlegen. Pfeil und Delle am Sockel bleiben die Nordmarke.
-  Der Wert gilt nur für dieses Exemplar.
+- **Nullpunkt per `WIND_OFFSET_DEG` im Code** statt mechanisch: An der Fahne ist keine Schraube
+  zu sehen, zum Verstellen müsste man sie zerlegen. **Offset 214°**, bezogen auf die
+  **Delle am Sockel**. Die Delle ist identisch mit dem Nord-Pfeil aus dem Datenblatt und muss bei der Montage nach
+  **geografisch Nord** zeigen. Der Wert gilt nur für diese Fahne (Standard im Header: 0).
