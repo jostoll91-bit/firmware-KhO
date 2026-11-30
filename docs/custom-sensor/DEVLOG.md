@@ -340,4 +340,9 @@ erst nach dem Commit feststeht.
   Nutzer hat am 30.11. Telemetrie dort aktiviert, sie kommt am Windboard an (Uptime 1751 s). Zeitwert darin nicht geloggt.
 - Solarknoten: sendet laut Nutzer Positionen (39 in 1–2 Tagen), Zeitstempel immer 2026-09-21 04:52, 0 Sats. Am Windboard
   bisher in keinem Mitschnitt gehört. Noch kein `POSITION` im Nacht-Mitschnitt (bis 22:12).
+- Commit: `a41ead481`.
+
+## 2026-11-30 – Solarknoten: Feste Position ist an
+- Laut Nutzer aktiviert. Empfänger verwerfen seine Zeit damit in jedem Fall. Auswertung des Nacht-Mitschnitts am
+  2026-12-01 nach 11:10.
 - Commit: dieser Commit (Hash im nächsten Eintrag).

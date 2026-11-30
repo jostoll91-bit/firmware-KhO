@@ -14,7 +14,9 @@ Auf dem Wind-Board läuft die Endversion (30 min, geflasht 2026-11-30).
   - Vermutung Heltec: kein GPS-Fix seit Neustart, dann sendet er keine Position (PositionModule.cpp:344). Nach
     erfolgloser Suche wartet er bis zum Update-Intervall (12 h).
   - Vermutung Solarknoten: Pakete ohne Zeit (`time=0`). Der Empfänger behält dann die alte Zeit (NodeDB.cpp:1747), das
-    erklärt den stehenden Zeitstempel. Passt zu fehlender GPS-Zeit und/oder fester Position. Nicht bewiesen.
+    erklärt den stehenden Zeitstempel. Laut Nutzer ist
+    „Feste Position“ dort an. Die Quelle ist dann `LOC_MANUAL` und die Zeit wird auf jeden Fall verworfen
+    (PositionModule.cpp:136). Dass zusätzlich `time=0` ist, ist weiter nur vermutet.
   - Idee (nicht freigegeben): Zeit aus der Telemetrie eines festgelegten Knotens (Heltec) übernehmen, in der Basisklasse.
 
 ## Batterie / USB
