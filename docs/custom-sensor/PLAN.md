@@ -138,3 +138,92 @@ gegenprüfen.
 - DEVLOG, DECISIONS, OPEN und PLAN aktualisieren, **ein** Commit pro Schritt.
 - **Vor dem Flashen fragen**, erst nach „Board ist angeschlossen“.
 - Zeitvergleiche immer vorzeichenlos (`(uint32_t)(millis() - t)`), wegen des `millis()`-Überlaufs.
+
+---
+
+# Plan vom 2026-11-30 (freigegeben, A und B begonnen): Windsensor abschließen, HA einrichten, Uhrzeit per Mesh diagnostizieren
+
+## Context
+- **Stand:** Windsensor Schritt 5 ist committet (`6266a02b3`). Auf dem Board läuft die sendende Version mit 5-min-Takt.
+  Laut Nutzer funktioniert sie. In der Doku noch offen: `d≈0`, `d=ERR`, Ankunft in HA, Endversion.
+- **Uhrzeit:** Falle und Wind bekommen sie laut Nutzer nur von der App. Nach einem Neustart ohne App fehlt sie.
+  Folge: Falle meldet alle 6 h statt 06/18 Uhr. Der Wind-Takt braucht keine Uhrzeit.
+- **Vorgabe des Nutzers:** bei der Uhrzeit erst nur Diagnose, 30-min-Takt, HA mit Sensoren + ERR/Ausfall + Richtungswechsel.
+  Der Heltec V4 zu Hause (MQTT-Knoten mit GPS) kommt als zweite Zeitquelle infrage.
+
+## Was über die Uhrzeit feststeht (im Quelltext geprüft)
+Ein Empfänger übernimmt die Zeit aus einem Positionspaket nur, wenn alles zutrifft:
+1. Das Paket kommt auf dem Primary-Channel (`PositionModule.cpp:93`). Der Sender nutzt den ersten Kanal mit
+   Positionsgenauigkeit ≠ 0. Bei Genauigkeit 0 auf allen Kanälen sendet er nichts.
+2. `time` ≠ 0: Der Sender hat selbst NTP- oder GPS-Zeit. Mesh-Zeit entfernt er aus dem Paket.
+3. `location_source >= LOC_INTERNAL`. Bei „Feste Position“ ist sie `LOC_MANUAL`, die Zeit wird verworfen.
+4. Der Empfänger hatte in den letzten 24 h seit Boot **keine** App-Zeit (`hasQualityTimesource`).
+5. Zeit ≥ `BUILD_EPOCH` (Mitternacht des Build-Tages).
+
+Standardintervall für Positionen: 1 h, bei Router-Rollen 12 h. In den Logs vom 29.11. ist kein Positionspaket zu sehen, die
+Mitschnitte waren aber kurz. Die Ursache ist also **nicht bewiesen**. Der Heltec braucht keine Sonderbehandlung im Code:
+Jeder Knoten, der 1–3 erfüllt, dient als Zeitquelle.
+
+## Schritt A: Endversion mit 30 min
+- Keine Code-Änderung: `WIND_REPORT_INTERVAL_MS` ist schon 30 min (`WindSensorModule.h`).
+- Vorher, noch mit der 5-min-Version (schnellere Tests): `d≈0` und `d=ERR` mit Ansage nachholen, falls noch nicht geschehen.
+- `pio run -e seeed_xiao_nrf52840_kit_wind` **ohne** `PLATFORMIO_BUILD_FLAGS`, Größe messen.
+- Vor dem Flashen fragen, dann flashen. Doku + Commit.
+
+## Schritt B: HomeAssistant
+- **Neue Datei** `docs/custom-sensor/homeassistant-wind-example.yaml`, mit Platzhaltern wie in den vorhandenen Beispielen
+  (`homeassistant-example.yaml`, `homeassistant-heartbeat-example.yaml`). Echte Knotennummern nur im Chat:
+  - **Sensoren** als trigger-basierte Template-Sensoren (MQTT-Topic wie bisher, Filter `from`, `type == 'text'`, Text beginnt
+    mit `WIND `): Grad (0–359), Himmelsrichtung (8 Sektoren: N, NO, O, SO, S, SW, W, NW), letzter Status (`OK`/`ERR`).
+    `d=ERR` lässt Grad und Himmelsrichtung unverändert. Kein Sensor für `bat`, der Wert ist im USB-Betrieb Rauschen.
+  - **Richtungswechsel:** ntfy „Wind dreht von W auf NW (305°)“. Hysterese: neuer Sektor erst, wenn die Richtung mehr als 30°
+    von der Mitte des alten entfernt ist (Sektorgrenze 22,5°), sonst gäbe es an der Grenze ständig Pushes.
+    Nach HA-Neustart und beim ersten Wert keine Meldung.
+  - **ERR:** ntfy einmal beim Wechsel OK → ERR, einmal „wieder OK“.
+  - **Ausfall:** Muster aus `homeassistant-heartbeat-example.yaml`, Schwelle **100 min** (drei verpasste Meldungen),
+    Wiederholung nach 6 h, „wieder da“-Meldung.
+- Wind-Knoten zusätzlich von der vorhandenen **Akku-Regel** ausschließen (USB-Rauschen).
+- Claude hat keinen Zugriff auf HA: Nutzer trägt ein (Helfer und Templates in `configuration.yaml`, Automationen in
+  `automations.yaml`), prüft die Konfiguration, schickt Fehler.
+- Kommt nichts an: erst am Heltec prüfen, ob die Textmeldung ankommt. „OK to MQTT“ am **sendenden** Wind-Knoten ist nur nötig,
+  wenn der Broker keine private Adresse hat (`MQTT.cpp:784`).
+
+## Schritt C: Uhrzeit-Diagnose (keine Firmware-Änderung)
+1. **Nutzer liest in der App ab** (nichts ändern), für Heltec und Solarknoten: GPS-Modus, Feste Position, Positionsintervall,
+   Rolle, Genauigkeit je Kanal, welcher Kanal Primary ist, Firmware-Version.
+2. **Mitschnitt am Windboard ohne App-Zeit:** Bluetooth am Handy aus bzw. App nicht mit dem Board verbinden, dann Board neu
+   starten (kurz stromlos). Sonst überdeckt Bedingung 4 alles. Während des Tests keine App-Verbindung zum Board.
+   `serlog.py` im Hintergrund, mindestens 13 h (über Nacht), damit auch ein 12-h-Intervall erfasst wird. Vorher Standby des
+   PCs ausschließen.
+3. **Auswerten**, nach Absender getrennt:
+
+   | Log | Bedeutung |
+   |---|---|
+   | kein `POSITION node=` | Sender sendet nicht, anderer Kanal, oder nicht in Reichweite |
+   | `POSITION ... time=0` | Sender hat selbst keine NTP-/GPS-Zeit |
+   | `unknown or manual source` | Feste Position |
+   | `have a GPS, RTC, or Phone/NTP` | App-Zeit noch aktiv, Test ungültig |
+   | `before build epoch` | Zeit des Senders falsch |
+   | POSITION, aber keine Zeit-Zeile | nicht auf Primary |
+   | `Upgrade time to quality Net` | funktioniert, dieser Knoten taugt als Quelle |
+
+4. **Ergebnis vorlegen, Nutzer entscheidet.** Keine Korrektur ohne neue Freigabe. Mögliche Korrekturen:
+   - Einstellung am Heltec anpassen (bevorzugt, wenn das genügt), wirkt sofort für alle Varianten.
+   - Zeitübernahme in `CustomSensorModule` (hört Position/Telemetrie auf dem Primary-Channel mit).
+   - Gilt die Diagnose auch für den Fallenmelder? Dort mit einem kurzen Mitschnitt gegenprüfen.
+
+## Dateien
+- Neu: `docs/custom-sensor/homeassistant-wind-example.yaml`
+- Geändert: `docs/custom-sensor/{DEVLOG,DECISIONS,OPEN,PLAN}.md` (je Schritt, ein Commit pro Schritt), `homeassistant-example.yaml`
+  (Akku-Regel), `WINDSENSOR.md` nur falls nötig
+- **Kein** Firmware-Code, keine Upstream-Datei, keine Einstellung an bestehenden Knoten
+
+## Prüfung
+- A: Log zeigt zwei `measurement window started` im Abstand von 30 min, je 60/60 gültig, Meldung kommt in App und MQTT an.
+- B: YAML-Syntax lokal prüfen; Sektor- und Hysterese-Templates lokal mit Jinja über 0–359° testen (Grenzen 22/23°, 337/338°,
+  Sprung über Nord). In HA: Testmeldungen per `mqtt.publish` auf das Topic (Richtung, Wechsel, ERR). Ausfall: Helfer
+  „zuletzt gesehen“ 2 h zurückstellen. Danach echte Meldung abwarten.
+- C: Tabelle oben ausgefüllt, Ursache mit Log-Zeile belegt.
+
+## Reihenfolge
+A → B → C. C läuft über Nacht auf der 30-min-Endversion und misst so zugleich den Dauerbetrieb.

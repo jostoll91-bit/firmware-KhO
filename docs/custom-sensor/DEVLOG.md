@@ -309,4 +309,12 @@ erst nach dem Commit feststeht.
   Erstes Fenster 60/60, `WIND d=180 bat=72%` um ca. 18:02 gesendet, implicit ACK nach ca. 3 s.
 - **Noch nicht getestet:** `d≈0` (Spitze auf Delle), `d=ERR`, Ankunft in App/HA, Endversion mit 30-min-Takt.
 - Pausiert bis 2026-11-30.
+- Commit: `6266a02b3`.
+
+## 2026-11-30 – Plan für Abschluss Wind, Endversion gebaut, HA-Beispiel
+- Plan freigegeben: A Endversion 30 min, B HomeAssistant, C Uhrzeit-Diagnose (PLAN.md). Kein Firmware-Code geändert.
+- Wind-Env ohne Zusatz-Flag gebaut (30 min): SUCCESS, Flash (text+data) 727 592 B, unverändert. **Noch nicht geflasht.**
+- Neu `homeassistant-wind-example.yaml`: Sensoren (Grad, 8 Sektoren, Status), ntfy bei Richtungswechsel, ERR, Ausfall.
+  Lokal geprüft: YAML, alle 360 Grad × alle alten Sektoren (0 Abweichungen), Filter. **In HA noch nicht getestet.**
+- Akku-Regel im HA-Beispiel: Wind-Knoten ausgeschlossen.
 - Commit: dieser Commit (Hash im nächsten Eintrag).

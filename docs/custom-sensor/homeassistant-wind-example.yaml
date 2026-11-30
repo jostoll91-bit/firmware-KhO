@@ -1,0 +1,164 @@
+# Home Assistant example: wind direction sensor (WindSensorModule).
+#
+# Placeholders (replace before use):
+#   <REGION>/<CHANNEL>   MQTT topic parts of your gateway (2 places)
+#   WIND_NODE_NUM        node number of the wind node as decimal (2 places, currently 0)
+#                        e.g. !12345678 -> 305419896 (printf "%d\n" 0x12345678)
+#
+# Where it goes: either save as a package file, or copy the parts:
+#   input_datetime + template -> configuration.yaml (extend existing keys there, never add the same key twice)
+#   automation list           -> automations.yaml (without the "automation:" line, indentation two spaces less)
+# device_class/state_class of the degree sensor need a recent Home Assistant (2025). If the config check rejects
+# them, remove these two lines. Check that the entity ids are sensor.windrichtung and sensor.windsensor_status.
+#
+# Messages: "WIND d=270 bat=87%", "WIND d=ERR bat=USB" (no valid answer from the vane). bat is ignored on purpose:
+# without a battery the value is only noise.
+
+input_datetime:
+  wind_last_seen:
+    name: "Wind letzte Meldung"
+    has_date: true
+    has_time: true
+  wind_last_alarm:
+    name: "Wind letzter Ausfall-Alarm"
+    has_date: true
+    has_time: true
+
+template:
+  - trigger:
+      - platform: mqtt
+        topic: "msh/<REGION>/2/json/<CHANNEL>/+"
+    condition:
+      - condition: template
+        value_template: >-
+          {% set p = trigger.payload_json | default({}) %}
+          {{ p.from == 0 and p.type == 'text'
+             and ((p.payload.text | default('')) is match('^WIND d=(\d+|ERR) ')) }}
+    sensor:
+      # Degrees 0..359, origin of the wind, clockwise, 0 = north. Keeps the last value on ERR.
+      - name: "Windrichtung Grad"
+        unique_id: wind_direction_degrees
+        unit_of_measurement: "°"
+        device_class: wind_direction
+        state_class: measurement_angle
+        state: >-
+          {% set d = trigger.payload_json.payload.text.split(' ')[1][2:] %}
+          {{ this.state if d == 'ERR' else d | int }}
+      # One of 8 sectors. Hysteresis: leaves the old sector only if more than 30 degrees away from its
+      # centre (sector border is 22.5), so a wind at the border does not toggle.
+      - name: "Windrichtung"
+        unique_id: wind_direction_sector
+        state: >-
+          {% set names = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'] %}
+          {% set d = trigger.payload_json.payload.text.split(' ')[1][2:] %}
+          {% set old = this.state %}
+          {% if d == 'ERR' %}
+            {{ old }}
+          {% else %}
+            {% set deg = d | int %}
+            {% set dist = ((deg - names.index(old) * 45 + 540) % 360 - 180) | abs if old in names else 999 %}
+            {{ old if dist <= 30 else names[((deg + 22.5) // 45) | int % 8] }}
+          {% endif %}
+        attributes:
+          degrees: "{{ trigger.payload_json.payload.text.split(' ')[1][2:] }}"
+      - name: "Windsensor Status"
+        unique_id: wind_sensor_status
+        state: "{{ 'ERR' if 'd=ERR' in trigger.payload_json.payload.text else 'OK' }}"
+
+automation:
+  # Only real sector changes: not on the first value and not when HA restores the state after a restart.
+  - alias: "Wind Richtungswechsel"
+    mode: queued
+    trigger:
+      - platform: state
+        entity_id: sensor.windrichtung
+    condition:
+      - condition: template
+        value_template: >-
+          {% set names = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'] %}
+          {{ trigger.from_state is not none and trigger.to_state is not none
+             and trigger.from_state.state in names and trigger.to_state.state in names
+             and trigger.from_state.state != trigger.to_state.state }}
+    action:
+      - service: rest_command.ntfy_notify
+        data:
+          message: >-
+            🌬️ Wind dreht von {{ trigger.from_state.state }} auf {{ trigger.to_state.state }}
+            ({{ trigger.to_state.attributes.degrees }}°)
+
+  - alias: "Wind Sensorfehler"
+    mode: queued
+    trigger:
+      - platform: state
+        entity_id: sensor.windsensor_status
+        from: "OK"
+        to: "ERR"
+      - platform: state
+        entity_id: sensor.windsensor_status
+        from: "ERR"
+        to: "OK"
+    action:
+      - service: rest_command.ntfy_notify
+        data:
+          message: >-
+            {{ '⚠️ Windsensor: keine Antwort von der Fahne (d=ERR)' if trigger.to_state.state == 'ERR'
+               else '✅ Windsensor liefert wieder Werte' }}
+
+  # Every wind message (ERR too) is a sign of life.
+  - alias: "Wind Lebenszeichen merken"
+    mode: queued
+    trigger:
+      - platform: mqtt
+        topic: "msh/<REGION>/2/json/<CHANNEL>/+"
+    condition:
+      - condition: template
+        value_template: >-
+          {% set p = trigger.payload_json | default({}) %}
+          {{ p.from == 0 and p.type == 'text'
+             and ((p.payload.text | default('')) is match('^WIND d=(\d+|ERR) ')) }}
+    action:
+      - if:
+          - condition: template
+            value_template: >-
+              {{ (state_attr('input_datetime.wind_last_alarm', 'timestamp') or 0)
+                 > (state_attr('input_datetime.wind_last_seen', 'timestamp') or 0) }}
+        then:
+          - service: rest_command.ntfy_notify
+            data:
+              message: "✅ Windsensor wieder da: {{ trigger.payload_json.payload.text }}"
+      - service: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.wind_last_seen
+        data:
+          timestamp: "{{ now().timestamp() }}"
+
+  # Interval is 30 min; 100 min = three missed messages plus margin. Repeats after 6 h.
+  - alias: "Wind ohne Lebenszeichen"
+    mode: single
+    variables:
+      max_silence_minutes: 100
+      repeat_hours: 6
+    trigger:
+      - platform: time_pattern
+        minutes: "/15"
+    condition:
+      - condition: template
+        value_template: >-
+          {% set seen = state_attr('input_datetime.wind_last_seen', 'timestamp') or 0 %}
+          {% set alarm = state_attr('input_datetime.wind_last_alarm', 'timestamp') or 0 %}
+          {% set now_ts = now().timestamp() %}
+          {# seen > 86400: helper was set at least once (a fresh helper starts at 1970) #}
+          {{ seen > 86400
+             and now_ts - seen > max_silence_minutes * 60
+             and (alarm <= seen or now_ts - alarm > repeat_hours * 3600) }}
+    action:
+      - service: rest_command.ntfy_notify
+        data:
+          message: >-
+            ⚠️ Windsensor ohne Lebenszeichen seit
+            {{ ((now().timestamp() - state_attr('input_datetime.wind_last_seen', 'timestamp')) / 60) | round(0) | int }} min
+      - service: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.wind_last_alarm
+        data:
+          timestamp: "{{ now().timestamp() }}"

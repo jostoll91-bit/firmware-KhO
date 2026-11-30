@@ -118,3 +118,10 @@ Kurz und mit Begründung. Basis: Firmware v2.7.26, Board `seeed_xiao_nrf52840_ki
   zu sehen, zum Verstellen müsste man sie zerlegen. **Offset 214°**, bezogen auf die
   **Delle am Sockel**. Die Delle ist identisch mit dem Nord-Pfeil aus dem Datenblatt und muss bei der Montage nach
   **geografisch Nord** zeigen. Der Wert gilt nur für diese Fahne (Standard im Header: 0).
+
+## Windsensor in HomeAssistant (2026-11-30)
+- **8 Sektoren mit Hysterese:** Der alte Sektor gilt, bis die Richtung mehr als 30° von seiner Mitte weg ist
+  (Grenze 22,5°). Sonst gäbe es an der Grenze ständig Pushes.
+- **Ausfall-Alarm nach 100 min** (drei verpasste Meldungen bei 30-min-Takt). `ERR` zählt als Lebenszeichen und wird
+  eigens gemeldet. `bat` wird nicht ausgewertet (USB-Rauschen).
+- **Uhrzeit: erst Diagnose, dann entscheiden.** Keine Korrektur ohne neue Freigabe.

@@ -1,19 +1,16 @@
 # Offene Punkte und Ideen
 
-## Wiederaufnahme (Stand 2026-11-29, pausiert bis 2026-11-30)
-Schritt 5 ist gebaut, der Board-Test ist nicht abgeschlossen. **Achtung:** Auf dem Board ist schon die sendende Version
-mit 5-min-Takt. Es sendet, sobald es Strom hat, deshalb erst nach Punkt 1 wieder anstecken.
-1. **Nutzer prüft vorher HA** (Akku-Regel, Push-Regeln) und schließt den Knoten gegebenenfalls aus.
-2. **Flashen mit 5-min-Takt** (vorher fragen; nur nötig, wenn diese Version nicht mehr auf dem Board ist):
-   ```
-   PLATFORMIO_BUILD_FLAGS="-DWIND_REPORT_INTERVAL_MS=300000" pio run -e seeed_xiao_nrf52840_kit_wind -t upload --upload-port /dev/ttyACM0
-   ```
-   Test, jeweils auch in App und HA nachsehen:
-   - `d=179` (Spitze gegenüber Delle; am 29.11. kam `d=180`, ±2 ist in Ordnung)
-   - `d≈0` (Spitze auf Delle)
-   - `d=ERR`: A/B direkt nach einer Meldung abziehen, also vor dem nächsten Fenster. Claude sagt an, wann.
-3. **Endversion mit 30-min-Takt** (ohne Zusatz-Flag) bauen, flashen (vorher fragen), committen.
-4. HA-Automation für den Windsensor anlegen (siehe Abschnitt HomeAssistant).
+## Wiederaufnahme (Stand 2026-11-30)
+Auf dem Wind-Board läuft noch die sendende Version mit 5-min-Takt. Laut Nutzer funktioniert sie.
+1. Board-Tests mit dem 5-min-Takt: `d≈0` (Spitze auf Delle), `d=ERR` (A/B nach einer Meldung abziehen, Claude sagt an).
+2. Endversion flashen (30 min, ohne `PLATFORMIO_BUILD_FLAGS`, vorher fragen), zwei Fenster prüfen.
+3. HA einrichten (`homeassistant-wind-example.yaml`) und testen.
+4. Uhrzeit-Diagnose (PLAN.md, Schritt C).
+
+## Uhrzeit
+- **Uhrzeit kommt bisher nur von der App** (laut Nutzer), nicht per Mesh. Nach Neustart ohne App meldet die Falle nur
+  alle 6 h statt 06/18. Ursache nicht bewiesen, Diagnose in PLAN.md. Kandidaten als Zeitquelle: Solarknoten und der
+  Heltec V4 (MQTT-Knoten mit GPS).
 
 ## Batterie / USB
 - **Test mit echtem Akku zurückgestellt (kein Akku verfügbar).** Alles läuft im USB-Betrieb. Der Akkuwert im Text
@@ -28,7 +25,7 @@ mit 5-min-Takt. Es sendet, sobald es Strom hat, deshalb erst nach Punkt 1 wieder
   müsste dafür erst eingerichtet werden, bei den eigenen Geräten ist er nicht vorgesehen.
 
 ## HomeAssistant
-- **HA-Automation für den Windsensor anlegen** (offen). Was sie tun soll, wird noch festgelegt.
+- **Windsensor in HA einrichten** (offen): Beispiel `homeassistant-wind-example.yaml`, in HA noch nicht getestet.
 - Erledigt: Die Fallen-Automatisierung ist umgestellt, ntfy liefert 🚨 bei `ZU (gefangen oder Kabelbruch)` und ✅ bei
   `Falle jetzt OFFEN`. Beispiel mit Platzhaltern: `homeassistant-example.yaml`.
 - **Lebenszeichen-Alarm:** Beispiel erstellt (`homeassistant-heartbeat-example.yaml`, >13 h ohne `Falle `-Meldung,
