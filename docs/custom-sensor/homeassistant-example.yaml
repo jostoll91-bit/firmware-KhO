@@ -16,7 +16,7 @@
 
 # Battery report. The trap node is excluded: it runs on USB without a battery, so its battery
 # value is only noise. Once it runs on a real battery, remove the "from != trap_node" condition.
-# Same for the wind node.
+# The wind node is included on purpose, although its value is noise too while it runs on USB.
 - alias: "Akkustand-Meldung bei jeder Telemetrie"
   variables:
     trap_node: 0 # <- TRAP_NODE_NUM
@@ -31,7 +31,7 @@
       value_template: >-
         {{ trigger.payload_json.type == 'telemetry'
            and 'battery_level' in trigger.payload_json.payload
-           and trigger.payload_json.from not in [trap_node, wind_node] }}
+           and trigger.payload_json.from != trap_node }}
   action:
     - service: rest_command.ntfy_notify
       data:
@@ -41,6 +41,8 @@
             Akkustand A: {{ p.payload.battery_level }}%
           {% elif p.from == node_b %}
             Akkustand B: {{ p.payload.battery_level }}%
+          {% elif p.from == wind_node %}
+            Akkustand Windsensor: {{ p.payload.battery_level }}%
           {% else %}
             Akkustand unbekannter Knoten ({{ p.from }}): {{ p.payload.battery_level }}%
           {% endif %}

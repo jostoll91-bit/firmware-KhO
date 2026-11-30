@@ -317,4 +317,9 @@ erst nach dem Commit feststeht.
 - Neu `homeassistant-wind-example.yaml`: Sensoren (Grad, 8 Sektoren, Status), ntfy bei Richtungswechsel, ERR, Ausfall.
   Lokal geprüft: YAML, alle 360 Grad × alle alten Sektoren (0 Abweichungen), Filter. **In HA noch nicht getestet.**
 - Akku-Regel im HA-Beispiel: Wind-Knoten ausgeschlossen.
+- Commit: `46e352160`.
+
+## 2026-11-30 – HA Wind: Bestätigung, Sperrzeit, Akku
+- Richtungs-Push erst nach zwei gleichen Meldungen und höchstens 1× pro Stunde. Akkusensor ergänzt, Wind-Knoten in der
+  Akku-Regel wieder aufgenommen. Lokal simuliert (Bestätigung, ERR, Sperrzeit), **in HA noch nicht getestet**.
 - Commit: dieser Commit (Hash im nächsten Eintrag).

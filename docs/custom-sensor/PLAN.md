@@ -175,14 +175,14 @@ Jeder Knoten, der 1–3 erfüllt, dient als Zeitquelle.
   (`homeassistant-example.yaml`, `homeassistant-heartbeat-example.yaml`). Echte Knotennummern nur im Chat:
   - **Sensoren** als trigger-basierte Template-Sensoren (MQTT-Topic wie bisher, Filter `from`, `type == 'text'`, Text beginnt
     mit `WIND `): Grad (0–359), Himmelsrichtung (8 Sektoren: N, NO, O, SO, S, SW, W, NW), letzter Status (`OK`/`ERR`).
-    `d=ERR` lässt Grad und Himmelsrichtung unverändert. Kein Sensor für `bat`, der Wert ist im USB-Betrieb Rauschen.
+    `d=ERR` lässt Grad und Himmelsrichtung unverändert. Dazu ein Sensor für `bat` (Nutzer: Rauschen stört nicht).
   - **Richtungswechsel:** ntfy „Wind dreht von W auf NW (305°)“. Hysterese: neuer Sektor erst, wenn die Richtung mehr als 30°
     von der Mitte des alten entfernt ist (Sektorgrenze 22,5°), sonst gäbe es an der Grenze ständig Pushes.
-    Nach HA-Neustart und beim ersten Wert keine Meldung.
+    Beim ersten Wert keine Meldung. Zusätzlich zwei gleiche Meldungen in Folge und 1 h Sperrzeit.
   - **ERR:** ntfy einmal beim Wechsel OK → ERR, einmal „wieder OK“.
   - **Ausfall:** Muster aus `homeassistant-heartbeat-example.yaml`, Schwelle **100 min** (drei verpasste Meldungen),
     Wiederholung nach 6 h, „wieder da“-Meldung.
-- Wind-Knoten zusätzlich von der vorhandenen **Akku-Regel** ausschließen (USB-Rauschen).
+- Wind-Knoten in der vorhandenen **Akku-Regel** mit eigenem Namen aufnehmen (Nutzer, 2026-11-30).
 - Claude hat keinen Zugriff auf HA: Nutzer trägt ein (Helfer und Templates in `configuration.yaml`, Automationen in
   `automations.yaml`), prüft die Konfiguration, schickt Fehler.
 - Kommt nichts an: erst am Heltec prüfen, ob die Textmeldung ankommt. „OK to MQTT“ am **sendenden** Wind-Knoten ist nur nötig,

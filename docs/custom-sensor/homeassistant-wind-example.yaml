@@ -8,11 +8,13 @@
 # Where it goes: either save as a package file, or copy the parts:
 #   input_datetime + template -> configuration.yaml (extend existing keys there, never add the same key twice)
 #   automation list           -> automations.yaml (without the "automation:" line, indentation two spaces less)
+# input_text belongs next to input_datetime. Restart HA after adding the helpers.
 # device_class/state_class of the degree sensor need a recent Home Assistant (2025). If the config check rejects
-# them, remove these two lines. Check that the entity ids are sensor.windrichtung and sensor.windsensor_status.
+# them, remove these two lines. Check that the entity ids are sensor.windrichtung_stabil and
+# sensor.windsensor_status.
 #
-# Messages: "WIND d=270 bat=87%", "WIND d=ERR bat=USB" (no valid answer from the vane). bat is ignored on purpose:
-# without a battery the value is only noise.
+# Messages: "WIND d=270 bat=87%", "WIND d=ERR bat=USB" (no valid answer from the vane).
+# Without a battery (USB only) the bat value is noise.
 
 input_datetime:
   wind_last_seen:
@@ -23,6 +25,15 @@ input_datetime:
     name: "Wind letzter Ausfall-Alarm"
     has_date: true
     has_time: true
+  wind_last_push:
+    name: "Wind letzter Richtungs-Push"
+    has_date: true
+    has_time: true
+
+input_text:
+  wind_last_announced:
+    name: "Wind zuletzt gemeldete Richtung"
+    max: 10
 
 template:
   - trigger:
@@ -61,30 +72,93 @@ template:
           {% endif %}
         attributes:
           degrees: "{{ trigger.payload_json.payload.text.split(' ')[1][2:] }}"
+      # Confirmed sector, used for the push: changes only when two messages in a row give the same new sector.
+      # ERR in between starts over. To switch the confirmation off: use sensor.windrichtung in the push instead
+      # (it has the degrees attribute too).
+      - name: "Windrichtung stabil"
+        unique_id: wind_direction_sector_stable
+        state: >-
+          {% set names = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'] %}
+          {% set d = trigger.payload_json.payload.text.split(' ')[1][2:] %}
+          {% set old = this.state %}
+          {% if d == 'ERR' %}
+            {{ old }}
+          {% else %}
+            {% set deg = d | int %}
+            {% set dist = ((deg - names.index(old) * 45 + 540) % 360 - 180) | abs if old in names else 999 %}
+            {% set cand = old if dist <= 30 else names[((deg + 22.5) // 45) | int % 8] %}
+            {{ cand if cand == this.attributes.candidate | default('') else old }}
+          {% endif %}
+        attributes:
+          candidate: >-
+            {% set names = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'] %}
+            {% set d = trigger.payload_json.payload.text.split(' ')[1][2:] %}
+            {% set old = this.state %}
+            {% if d == 'ERR' %}
+              none yet
+            {% else %}
+              {% set deg = d | int %}
+              {% set dist = ((deg - names.index(old) * 45 + 540) % 360 - 180) | abs if old in names else 999 %}
+              {{ old if dist <= 30 else names[((deg + 22.5) // 45) | int % 8] }}
+            {% endif %}
+          degrees: >-
+            {% set d = trigger.payload_json.payload.text.split(' ')[1][2:] %}
+            {{ this.attributes.degrees | default('') if d == 'ERR' else d }}
+      # bat=87% -> 87, bat=USB -> unknown.
+      - name: "Windsensor Akku"
+        unique_id: wind_sensor_battery
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        state: >-
+          {% set b = trigger.payload_json.payload.text.split('bat=')[1] | default('') %}
+          {{ b | replace('%', '') | trim if '%' in b else none }}
       - name: "Windsensor Status"
         unique_id: wind_sensor_status
         state: "{{ 'ERR' if 'd=ERR' in trigger.payload_json.payload.text else 'OK' }}"
 
 automation:
-  # Only real sector changes: not on the first value and not when HA restores the state after a restart.
+  # Push on a confirmed sector change, at most once per lock_minutes. Compares with the last announced sector, so a
+  # change during the lock is announced afterwards (final sector only), or not at all if the wind turned back.
+  # The first sector ever is only stored. lock_minutes: 0 switches the lock off.
   - alias: "Wind Richtungswechsel"
     mode: queued
+    variables:
+      lock_minutes: 60
     trigger:
       - platform: state
-        entity_id: sensor.windrichtung
+        entity_id: sensor.windrichtung_stabil
+      - platform: time_pattern
+        minutes: "/5"
     condition:
       - condition: template
         value_template: >-
-          {% set names = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'] %}
-          {{ trigger.from_state is not none and trigger.to_state is not none
-             and trigger.from_state.state in names and trigger.to_state.state in names
-             and trigger.from_state.state != trigger.to_state.state }}
+          {% set new = states('sensor.windrichtung_stabil') %}
+          {{ new in ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW']
+             and new != states('input_text.wind_last_announced')
+             and now().timestamp() - (state_attr('input_datetime.wind_last_push', 'timestamp') or 0)
+                 >= lock_minutes * 60 }}
     action:
+      - variables:
+          new: "{{ states('sensor.windrichtung_stabil') }}"
+          old: "{{ states('input_text.wind_last_announced') }}"
+      - service: input_text.set_value
+        target:
+          entity_id: input_text.wind_last_announced
+        data:
+          value: "{{ new }}"
+      - condition: template
+        value_template: "{{ old in ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'] }}"
+      - service: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.wind_last_push
+        data:
+          timestamp: "{{ now().timestamp() }}"
       - service: rest_command.ntfy_notify
         data:
           message: >-
-            🌬️ Wind dreht von {{ trigger.from_state.state }} auf {{ trigger.to_state.state }}
-            ({{ trigger.to_state.attributes.degrees }}°)
+            🌬️ Wind dreht von {{ old }} auf {{ new }}
+            ({{ state_attr('sensor.windrichtung_stabil', 'degrees') }}°)
 
   - alias: "Wind Sensorfehler"
     mode: queued

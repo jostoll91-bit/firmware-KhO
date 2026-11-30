@@ -123,5 +123,8 @@ Kurz und mit Begründung. Basis: Firmware v2.7.26, Board `seeed_xiao_nrf52840_ki
 - **8 Sektoren mit Hysterese:** Der alte Sektor gilt, bis die Richtung mehr als 30° von seiner Mitte weg ist
   (Grenze 22,5°). Sonst gäbe es an der Grenze ständig Pushes.
 - **Ausfall-Alarm nach 100 min** (drei verpasste Meldungen bei 30-min-Takt). `ERR` zählt als Lebenszeichen und wird
-  eigens gemeldet. `bat` wird nicht ausgewertet (USB-Rauschen).
+  eigens gemeldet.
+- **Richtungs-Push zusätzlich mit Bestätigung (zwei Meldungen in Folge, `ERR` setzt zurück) und 1 h Sperrzeit.** Verglichen
+  wird mit der zuletzt gemeldeten Richtung, nach der Sperre kommt also nur der Endstand. Beides einzeln abschaltbar.
+- **Batterie in HA aufgenommen** (Sensor und Akku-Regel), obwohl im USB-Betrieb Rauschen. Wunsch des Nutzers.
 - **Uhrzeit: erst Diagnose, dann entscheiden.** Keine Korrektur ohne neue Freigabe.
