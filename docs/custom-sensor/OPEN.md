@@ -2,7 +2,7 @@
 
 ## Wiederaufnahme (Stand 2026-11-30)
 Auf dem Wind-Board läuft die Endversion (30 min, geflasht 2026-11-30).
-1. Zweites Fenster (30-min-Takt) im Log prüfen.
+1. 30-min-Takt bestätigt (DEVLOG).
 2. `d≈0` (Spitze auf Delle) und `d=ERR` sind noch nicht getestet.
 3. HA einrichten (`homeassistant-wind-example.yaml`) und testen.
 4. Uhrzeit-Diagnose (PLAN.md, Schritt C): Nacht-Mitschnitt läuft, danach auswerten.
@@ -11,6 +11,11 @@ Auf dem Wind-Board läuft die Endversion (30 min, geflasht 2026-11-30).
 - **Uhrzeit kommt bisher nur von der App** (laut Nutzer), nicht per Mesh. Nach Neustart ohne App meldet die Falle nur
   alle 6 h statt 06/18. Ursache nicht bewiesen, Diagnose in PLAN.md. Kandidaten als Zeitquelle: Solarknoten und der
   Heltec V4 (MQTT-Knoten mit GPS).
+  - Vermutung Heltec: kein GPS-Fix seit Neustart, dann sendet er keine Position (PositionModule.cpp:344). Nach
+    erfolgloser Suche wartet er bis zum Update-Intervall (12 h).
+  - Vermutung Solarknoten: Pakete ohne Zeit (`time=0`). Der Empfänger behält dann die alte Zeit (NodeDB.cpp:1747), das
+    erklärt den stehenden Zeitstempel. Passt zu fehlender GPS-Zeit und/oder fester Position. Nicht bewiesen.
+  - Idee (nicht freigegeben): Zeit aus der Telemetrie eines festgelegten Knotens (Heltec) übernehmen, in der Basisklasse.
 
 ## Batterie / USB
 - **Test mit echtem Akku zurückgestellt (kein Akku verfügbar).** Alles läuft im USB-Betrieb. Der Akkuwert im Text

@@ -330,4 +330,14 @@ erst nach dem Commit feststeht.
 - Laut Nutzer ist eine Windmeldung in der App angekommen (gefragt war nach `d=308`). MQTT/HA noch nicht bestätigt.
 - Laut Nutzer ist am Heimknoten (Heltec V4) GPS aktiviert. Feste Position, Intervall, Kanal noch unbekannt.
 - Nacht-Mitschnitt (13,5 h) läuft seit ca. 21:40. Beim Start hatte das Board keine Uhrzeit.
+- Commit: `51a704d23`.
+
+## 2026-11-30 – 30-min-Takt bestätigt, Uhrzeit-Diagnose Zwischenstand
+- Fensterbeginn bei Uptime 65 s und 1865 s, also genau 30 min. Beide Fenster 60/60, `d=303` und `d=330` gesendet ✅.
+- App war mit dem Heltec verbunden, als die Windmeldung dort ankam (Nutzer). Im Log: Heltec sendet unsere Meldung weiter
+  (`relay=0x40`). MQTT/HA weiter unbestätigt.
+- Heltec (2.7.26, laut Nutzer): Feste Position aus, GPS an, Update 12 h, Broadcast 1 h, `KhO` einziger Kanal, 0 Sats.
+  Nutzer hat am 30.11. Telemetrie dort aktiviert, sie kommt am Windboard an (Uptime 1751 s). Zeitwert darin nicht geloggt.
+- Solarknoten: sendet laut Nutzer Positionen (39 in 1–2 Tagen), Zeitstempel immer 2026-09-21 04:52, 0 Sats. Am Windboard
+  bisher in keinem Mitschnitt gehört. Noch kein `POSITION` im Nacht-Mitschnitt (bis 22:12).
 - Commit: dieser Commit (Hash im nächsten Eintrag).
