@@ -1,11 +1,11 @@
 # Offene Punkte und Ideen
 
 ## Wiederaufnahme (Stand 2026-11-30)
-Auf dem Wind-Board läuft noch die sendende Version mit 5-min-Takt. Laut Nutzer funktioniert sie.
-1. Board-Tests mit dem 5-min-Takt: `d≈0` (Spitze auf Delle), `d=ERR` (A/B nach einer Meldung abziehen, Claude sagt an).
-2. Endversion flashen (30 min, ohne `PLATFORMIO_BUILD_FLAGS`, vorher fragen), zwei Fenster prüfen.
+Auf dem Wind-Board läuft die Endversion (30 min, geflasht 2026-11-30).
+1. Zweites Fenster (30-min-Takt) im Log prüfen.
+2. `d≈0` (Spitze auf Delle) und `d=ERR` sind noch nicht getestet.
 3. HA einrichten (`homeassistant-wind-example.yaml`) und testen.
-4. Uhrzeit-Diagnose (PLAN.md, Schritt C).
+4. Uhrzeit-Diagnose (PLAN.md, Schritt C): Nacht-Mitschnitt läuft, danach auswerten.
 
 ## Uhrzeit
 - **Uhrzeit kommt bisher nur von der App** (laut Nutzer), nicht per Mesh. Nach Neustart ohne App meldet die Falle nur

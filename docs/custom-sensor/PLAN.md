@@ -141,7 +141,7 @@ gegenprüfen.
 
 ---
 
-# Plan vom 2026-11-30 (freigegeben, A und B begonnen): Windsensor abschließen, HA einrichten, Uhrzeit per Mesh diagnostizieren
+# Plan vom 2026-11-30 (freigegeben, A geflasht, B vorbereitet, C läuft): Windsensor abschließen, HA einrichten, Uhrzeit per Mesh diagnostizieren
 
 ## Context
 - **Stand:** Windsensor Schritt 5 ist committet (`6266a02b3`). Auf dem Board läuft die sendende Version mit 5-min-Takt.

@@ -322,4 +322,12 @@ erst nach dem Commit feststeht.
 ## 2026-11-30 – HA Wind: Bestätigung, Sperrzeit, Akku
 - Richtungs-Push erst nach zwei gleichen Meldungen und höchstens 1× pro Stunde. Akkusensor ergänzt, Wind-Knoten in der
   Akku-Regel wieder aufgenommen. Lokal simuliert (Bestätigung, ERR, Sperrzeit), **in HA noch nicht getestet**.
+- Commit: `17f519947`.
+
+## 2026-11-30 – Wind-Endversion (30 min) geflasht, Uhrzeit-Diagnose gestartet
+- Flash OK ohne Zusatz-Flags (ca. 21:39). Erstes Fenster 60/60, `WIND d=303 bat=92%` gesendet. Zweites Fenster
+  (Nachweis 30-min-Takt) steht noch aus. `d≈0` und `d=ERR` **nicht** getestet (Nutzer hat direkt flashen lassen).
+- Laut Nutzer ist eine Windmeldung in der App angekommen (gefragt war nach `d=308`). MQTT/HA noch nicht bestätigt.
+- Laut Nutzer ist am Heimknoten (Heltec V4) GPS aktiviert. Feste Position, Intervall, Kanal noch unbekannt.
+- Nacht-Mitschnitt (13,5 h) läuft seit ca. 21:40. Beim Start hatte das Board keine Uhrzeit.
 - Commit: dieser Commit (Hash im nächsten Eintrag).
