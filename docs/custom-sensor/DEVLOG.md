@@ -445,4 +445,20 @@ erst nach dem Commit feststeht.
 
 ## 2026-12-01 – OPEN: Sprungerkennung und Schlafmodi
 - Auf Wunsch in OPEN.md (Energie) ergänzt: `millis()` bei Schlafmodi prüfen. Nur Doku.
+- Commit: `0fbccaf27`.
+
+## 2026-12-01 – Weg A Schritt 2: Übernahme am Windboard ausgewertet
+- Mitschnitt 13:50 bis 18:01 (Stand `67c19b50a`, 5-s-Grenze), ohne App. 4 von 4 erwarteten Gateway-Paketen empfangen:
+
+  | Empfang (PC) | `t` minus PC | eigene Uhr minus `t` | Ergebnis |
+  |---|---|---|---|
+  | 14:09:45 | −2,5 s | noch keine Zeit | `FIRST`, Uhr gestellt |
+  | 15:09:45 | −1,9 s | −1 s | `KEEP` |
+  | 16:09:46 | −1,8 s | −1 s | `KEEP` |
+  | 17:09:47 | −2,8 s | 0 s | `KEEP` |
+- Zeit 1130 s (knapp 19 min) nach dem Start da, Log danach mit Uhrzeit statt `??:??:??`. Uhr gegen PC durchgehend
+  −1,0 bis −3,5 s (Log-Zeile für Zeile, Auflösung 1 s).
+- Windtakt: 9 Fenster im 30-min-Abstand, je 60/60 gültig, 9 Meldungen gesendet. Kein Neustart (Laufzeit nie rückwärts).
+- **Schritt 2 bestanden ✅.** Nicht am Gerät gesehen: `CORRECT`, `OUTLIER`, `OVERRIDE`, `PHONE_RECENT` und Schritt 2b–2d,
+  nur per PC-Test geprüft.
 - Commit: dieser Commit (Hash im nächsten Eintrag).

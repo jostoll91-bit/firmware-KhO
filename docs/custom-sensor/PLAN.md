@@ -246,7 +246,7 @@ bestehenden Knoten. **Vor jedem Flashen fragen.**
 ## Schritte (je ein Commit mit Doku)
 1. **Nur-Log am Windboard** (bestanden ✅): flashen nach OK, mindestens 3 Pakete (ca. 3 h) ohne App. `serlog.py ... stamp`,
    Abweichung = `t` minus PC-Stempel. Weiter nur, wenn jede Abweichung ≤ 10 s, sonst vorlegen.
-2. **Übernahme am Windboard:** Schalter 2, fragen, flashen, ohne App. Erwartet: Zeit nach ≤ ca. 1 h, Log zeigt Uhrzeit statt
+2. **Übernahme am Windboard** (bestanden ✅): Schalter 2, fragen, flashen, ohne App. Erwartet: Zeit nach ≤ ca. 1 h, Log zeigt Uhrzeit statt
    `??:??:??`, 30-min-Takt bleibt.
    **2b (freigegeben, gebaut):** Slot-Gedächtnis gegen doppelte 06/18-Meldung, Grenze 5 s → 30 s.
    **2c (freigegeben, gebaut):** Bei `OVERRIDE` Slot-Gedächtnis leeren, WARN.
