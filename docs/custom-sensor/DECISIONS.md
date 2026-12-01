@@ -142,3 +142,4 @@ Kurz und mit Begründung. Basis: Firmware v2.7.26, Board `seeed_xiao_nrf52840_ki
   Neustart bestehen.
 - **Unter 5 s kein Nachstellen**, damit die Uhr um 06/18 Uhr nicht zurückspringt und doppelt meldet.
 - **`SinglePortModule` statt `ProtobufModule`**, weil Letzteres nicht lesbare Pakete für alle anderen Module stoppt.
+- **Board vor dem Flashen per USB-Seriennummer bestimmen** (DEVLOG), weil Falle und Windboard am Port gleich aussehen.

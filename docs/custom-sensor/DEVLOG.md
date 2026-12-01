@@ -366,4 +366,13 @@ erst nach dem Commit feststeht.
   | Wind, nur Log (1) | 727 592 / 102 196 B | 728 312 / 102 196 B | **+720 B** |
   | Wind, Übernahme (2, nur gebaut) | 727 592 / 102 196 B | 728 360 / 102 196 B | **+768 B** |
 - **Nicht geflasht**, wartet auf OK des Nutzers.
+- Commit: `5c6568c98`.
+
+## 2026-12-01 – Weg A Schritt 1: Nur-Log-Version am Windboard geflasht
+- **USB-Seriennummern** (`/dev/serial/by-id/`): **Windboard `EF0620E908252CC0`**. Falle: trägt der Nutzer nach, wenn sie
+  angeschlossen ist. Vor dem Flashen damit prüfen, welches Board am PC hängt. (Nutzer: nur das Windboard war angeschlossen.)
+- Flash OK (ca. 09:28), Board startet ohne Uhrzeit, Windmessung läuft. Keine Verbindung per App, API oder CLI, nur Log lesen.
+- Mitschnitt mit PC-Zeit seit ca. 09:28, 15 000 s (bis ca. 13:38), Standby gesperrt. Log (temporär):
+  `/tmp/claude-1000/-home-johannes-projects-meshtastic-firmware/29bb8571-2efd-4081-8205-a1d14e68d5e6/scratchpad/timesync1.log`
+- Ergebnis (Abweichung je Paket) steht noch aus.
 - Commit: dieser Commit (Hash im nächsten Eintrag).

@@ -1,9 +1,9 @@
 # Offene Punkte und Ideen
 
 ## Wiederaufnahme (Stand 2026-12-01)
-Auf dem Wind-Board läuft die Endversion (30 min, geflasht 2026-11-30).
-1. **Weg A (PLAN.md, letzter Abschnitt):** Nur-Log-Version ist gebaut. Nächster Schritt: nach OK flashen, mindestens
-   3 Telemetrie-Pakete (ca. 3 h) ohne App-Verbindung mit `serlog.py ... stamp` mitschneiden, Abweichung auswerten.
+Auf dem Wind-Board (USB-Seriennummer im DEVLOG) läuft die Nur-Log-Version von Weg A (geflasht 2026-12-01, 30-min-Takt).
+1. **Weg A (PLAN.md, letzter Abschnitt):** Mitschnitt mit PC-Zeit läuft bis ca. 13:38 (Pfad im DEVLOG). Danach Abweichung
+   auswerten (mindestens 3 Pakete, je ≤ 10 s), dann Schritt 2. Solange keine App, API oder CLI mit dem Board verbinden.
 2. `d≈0` (Spitze auf Delle) und `d=ERR` sind noch nicht getestet.
 3. HA einrichten (`homeassistant-wind-example.yaml`) und testen.
 
