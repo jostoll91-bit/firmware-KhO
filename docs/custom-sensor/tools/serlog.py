@@ -8,6 +8,7 @@ A 4th argument "stamp" prefixes each line with the PC time: [<unix seconds> <loc
 Filter afterwards, e.g.:
     grep -a "TrapSensor" out.log | sed 's/\x1b\[[0-9;]*m//g'
 """
+import re
 import sys
 import time
 
@@ -17,15 +18,20 @@ port, secs, out = sys.argv[1], float(sys.argv[2]), sys.argv[3]
 stamp = len(sys.argv) > 4 and sys.argv[4] == "stamp"
 end = time.time() + secs
 line_start = True
+held = b""  # colour code after a newline, belongs to the next line
 
 
 def stamped(data):
     """Insert the receive time at every line start (accurate to about 0.5 s)."""
-    global line_start
+    global line_start, held
+    data, held = held + data, b""
     now = time.time()
     prefix = ("[%.1f %s] " % (now, time.strftime("%H:%M:%S", time.localtime(now)))).encode()
     res = b""
     for part in data.splitlines(keepends=True):
+        if line_start and re.fullmatch(rb"\x1b(\[[0-9;]*m?)?(\x1b\[[0-9;]*m)*", part):
+            held += part  # only colour codes so far: stamp when the text arrives
+            continue
         res += (prefix if line_start else b"") + part
         line_start = part.endswith(b"\n")
     return res

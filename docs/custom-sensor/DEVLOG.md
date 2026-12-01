@@ -375,4 +375,20 @@ erst nach dem Commit feststeht.
 - Mitschnitt mit PC-Zeit seit ca. 09:28, 15 000 s (bis ca. 13:38), Standby gesperrt. Log (temporär):
   `/tmp/claude-1000/-home-johannes-projects-meshtastic-firmware/29bb8571-2efd-4081-8205-a1d14e68d5e6/scratchpad/timesync1.log`
 - Ergebnis (Abweichung je Paket) steht noch aus.
+- Commit: `b6b9a6291`.
+
+## 2026-12-01 – Weg A Schritt 1: Ergebnis Nur-Log
+- Mitschnitt 09:28–13:38, keine App. Abweichung = Telemetrie-Zeit minus PC-Empfangszeit (PC per NTP, < 1 ms):
+
+  | Empfang | Weg | Abweichung |
+  |---|---|---|
+  | 10:09:41 | direkt | −1,9 s |
+  | 11:09:42 | direkt | −2,9 s |
+  | 12:09:47 | nur über die Falle weitergeleitet (`relay=0x68`) | **−6,5 s** |
+  | 13:09:44 | direkt | −2,5 s |
+
+  Alle ≤ 10 s, Kriterium erfüllt ✅. Alle `FIRST` (Uhr wird im Nur-Log nicht gestellt), keine Pakete verloren.
+- Gegenprobe: Zeit in den stündlichen Gateway-Positionen (dort mindestens NTP-/App-Qualität) −2,0 bis −2,4 s (5 Pakete).
+- Windtakt: 9 Fenster im 30-min-Abstand, 9 Meldungen gesendet, je 60/60 gültig, kein Neustart.
+- `serlog.py`: Die erste Zeile nach einer Pause bekam einen zu frühen Stempel (Farbcode zählte als Zeilenanfang). Korrigiert.
 - Commit: dieser Commit (Hash im nächsten Eintrag).

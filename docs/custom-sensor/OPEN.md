@@ -2,8 +2,8 @@
 
 ## Wiederaufnahme (Stand 2026-12-01)
 Auf dem Wind-Board (USB-Seriennummer im DEVLOG) läuft die Nur-Log-Version von Weg A (geflasht 2026-12-01, 30-min-Takt).
-1. **Weg A (PLAN.md, letzter Abschnitt):** Mitschnitt mit PC-Zeit läuft bis ca. 13:38 (Pfad im DEVLOG). Danach Abweichung
-   auswerten (mindestens 3 Pakete, je ≤ 10 s), dann Schritt 2. Solange keine App, API oder CLI mit dem Board verbinden.
+1. **Weg A (PLAN.md, letzter Abschnitt):** Schritt 1 bestanden (DEVLOG). Nächster Schritt: Schritt 2 (Übernahme) nach OK
+   flashen, wieder ohne App, API oder CLI.
 2. `d≈0` (Spitze auf Delle) und `d=ERR` sind noch nicht getestet.
 3. HA einrichten (`homeassistant-wind-example.yaml`) und testen.
 
@@ -14,6 +14,8 @@ Auf dem Wind-Board (USB-Seriennummer im DEVLOG) läuft die Nur-Log-Version von W
   verpasste 06/18-Meldung wird nicht nachgeholt, der 13-h-Lebenszeichen-Alarm in HA kann fälschlich auslösen.
 - Telemetrie verrät die Zeitqualität nicht. Hat das Gateway eine falsche Zeit, ist die erste Übernahme falsch. Korrektur:
   Abweichung bis 3 h sofort, darüber nach 3 konsistenten Paketen in Folge (ca. 2–3 h).
+- Weitergeleitete Pakete kommen mehrere Sekunden später an (gemessen −6,5 s). Das kann die 5-s-Grenze überschreiten und
+  die Uhr kurz zurückstellen. Nach Schritt 2 entscheiden, ob die Grenze auf z. B. 10 s steigt.
 - Rückweg: `CUSTOM_SENSOR_TIME_SYNC` auf 0, neu flashen.
 
 ## Batterie / USB
