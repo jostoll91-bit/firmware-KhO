@@ -66,6 +66,8 @@ static_assert(0 <= CUSTOM_SENSOR_STATUS_HOUR_A && CUSTOM_SENSOR_STATUS_HOUR_A < 
 #define CUSTOM_SENSOR_BOOT_REPORT_DELAY_MS 60000
 #endif
 
+class TimeSync;
+
 /**
  * Common base for our custom sensor modules (trap, later wind and fence).
  *
@@ -139,6 +141,7 @@ class CustomSensorModule : protected concurrency::OSThread
     uint32_t bootReportDueMs = 0;   // millis() when the start message is due
     uint32_t lastStatusMs = 0;      // millis() of the last start/status message (0 = boot)
     StatusSlots slots{CUSTOM_SENSOR_STATUS_HOUR_A, CUSTOM_SENSOR_STATUS_HOUR_B}; // never reports a slot twice
+    TimeSync *timeSync = nullptr;                                                // null if CUSTOM_SENSOR_TIME_SYNC is 0
     int8_t timeMode = -1; // for logging only: -1 unknown, 0 fallback, 1 schedule
 
     bool measuring = false;    // periodic mode: a measurement window is running

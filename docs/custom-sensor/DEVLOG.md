@@ -419,4 +419,15 @@ erst nach dem Commit feststeht.
   | Falle (Zeit-Schalter aus) | 726 344 B | 726 472 B | **+128 B** |
   | Wind (Schalter 2) | 728 360 B | 728 472 B | **+112 B** |
 - **Nicht geflasht.**
+- Commit: `ee2da04ed`.
+
+## 2026-12-01 – Weg A Schritt 2c: Slot-Gedächtnis bei großer Korrektur leeren (gebaut)
+- Bei `OVERRIDE` (Regel 6) wird das Slot-Gedächtnis geleert, mit WARN `large clock correction, sent status slots forgotten`.
+  `CORRECT` (bis 3 h), einzelne Ausreißer und App-Zeit leeren es nicht.
+- PC-Test um eine Simulation mit den echten Zeitregeln erweitert: falsche Zeit (+4 h, ±2 Tage, ±5 Tage) für 1/30/100 h,
+  Korrektur mit dem 3. konsistenten Paket, danach 20 Tage lang jeder echte Slot genau einmal. 430 582 Prüfungen
+  (minutenweise), 0 Fehler. Gegenprobe ohne Leeren: 23 Fehler, wie erwartet. Zeitregeln: 78 Prüfungen, 0 Fehler.
+- Größe: Wind 728 472 → 728 664 B (**+192 B**). Falle (Schalter aus) unverändert 726 472 B. Falle mit
+  Schalter 2 (nur zur Messung gebaut): 727 416 B, also +944 B gegenüber aus.
+- **Nicht geflasht.**
 - Commit: dieser Commit (Hash im nächsten Eintrag).

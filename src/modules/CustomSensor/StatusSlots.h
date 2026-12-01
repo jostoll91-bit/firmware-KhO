@@ -41,6 +41,13 @@ class StatusSlots
         return passed && !wasSent(slot);
     }
 
+    /// Forget all sent slots, for a large clock correction: rather one duplicate than silent slots.
+    void forgetSent()
+    {
+        for (int32_t &s : sent)
+            s = 0;
+    }
+
     /// Remember the current slot as sent.
     void markSent()
     {

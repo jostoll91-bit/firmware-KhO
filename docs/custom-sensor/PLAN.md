@@ -249,6 +249,7 @@ bestehenden Knoten. **Vor jedem Flashen fragen.**
 2. **Übernahme am Windboard:** Schalter 2, fragen, flashen, ohne App. Erwartet: Zeit nach ≤ ca. 1 h, Log zeigt Uhrzeit statt
    `??:??:??`, 30-min-Takt bleibt.
    **2b (freigegeben, gebaut):** Slot-Gedächtnis gegen doppelte 06/18-Meldung, Grenze 5 s → 30 s.
+   **2c (freigegeben, gebaut):** Bei `OVERRIDE` Slot-Gedächtnis leeren, WARN.
 3. **Falle:** bis dahin Schalter 0 (Größe nur durch 2b geändert). Dann Schalter 2, bauen, messen, fragen, flashen. Test:
    Start-Meldung, Magnet weg/hin, `schedule active` ohne App, Status um 18:00 oder 06:00.
 4. **Abschluss:** Doku. Pushen nur auf Wunsch.

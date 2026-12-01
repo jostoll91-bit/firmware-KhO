@@ -2,6 +2,7 @@
 //   g++ -std=c++17 -Wall -Wextra -fsanitize=undefined,address -I src/modules/CustomSensor
 //       docs/custom-sensor/tools/test_status_slots.cpp -o /tmp/test_slots && /tmp/test_slots
 #include "StatusSlots.h"
+#include "TimeSyncRules.h"
 #include <initializer_list>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,6 +29,66 @@ static bool step(StatusSlots &s, uint32_t t)
     if (due)
         s.markSent();
     return due;
+}
+
+// Board clock driven by the real time rules, as in the firmware: gateway telemetry every hour.
+struct Board {
+    StatusSlots slots{6, 18};
+    timesync::Rules rules;
+    uint32_t own = 0;
+    int overrides = 0, adoptions = 0;
+
+    /// One minute passes. Returns true if a status was sent. gateway = 0: no packet in this minute.
+    bool minute(uint32_t ms, uint32_t gateway)
+    {
+        if (own)
+            own += 60;
+        if (gateway) {
+            timesync::Decision d = rules.evaluate(gateway, own, ms, false, 1700000000);
+            if (timesync::adopts(d)) {
+                own = gateway;
+                adoptions++;
+            }
+            if (d == timesync::Decision::OVERRIDE) {
+                overrides++;
+                slots.forgetSent();
+            }
+        }
+        return own && step(slots, own);
+    }
+};
+
+// The gateway time is wrong by `error` seconds at first and correct after `wrongHours`.
+// Afterwards every real slot of the next 20 days must be reported exactly once.
+static void wrongThenCorrected(int64_t error, int wrongHours)
+{
+    Board b;
+    uint32_t start = utc(2026, 12, 2, 7, 30, 0);
+    uint32_t minutes = wrongHours * 60 + 20 * 1440;
+    uint32_t i = 0;
+    for (; i < minutes && b.overrides == 0; i++) {
+        uint32_t real = start + i * 60;
+        bool wrong = i < (uint32_t)wrongHours * 60;
+        b.minute(i * 60000, i % 60 == 0 ? (uint32_t)(real + (wrong ? error : 0)) : 0);
+    }
+    CHECK(b.overrides == 1);
+    CHECK(i == (uint32_t)wrongHours * 60 + 2 * 60 + 1); // with the third consistent packet
+    CHECK(b.own == start + (i - 1) * 60);
+    int32_t lastReal = b.slots.slotAt(b.own);
+    int expected = 0, got = 0;
+    for (; i < minutes; i++) {
+        uint32_t real = start + i * 60;
+        int32_t slot = b.slots.slotAt(real);
+        bool due = slot > lastReal;
+        lastReal = slot;
+        bool sentNow = b.minute(i * 60000, i % 60 == 0 ? real : 0);
+        expected += due;
+        got += sentNow;
+        CHECK(sentNow == due);
+    }
+    CHECK(expected >= 38);
+    CHECK(got == expected);
+    CHECK(b.overrides == 1);
 }
 
 int main()
@@ -146,6 +207,35 @@ int main()
         }
         for (uint32_t c : seen)
             CHECK(c <= 1);
+    }
+    // Large correction (rule 6): wrong future/past time -> correction -> every next real slot is sent
+    for (int hours : {1, 30, 100})
+        for (int64_t error : {2 * 86400, 5 * 86400, 4 * 3600, -2 * 86400, -5 * 86400})
+            wrongThenCorrected(error, hours);
+
+    // A single outlier must not clear the memory: jump back over the hour is still not repeated
+    {
+        Board b;
+        uint32_t T = utc(2026, 12, 2, 18, 0, 0);
+        b.minute(0, T - 60);
+        CHECK(b.minute(60000, 0)); // 18:00
+        CHECK(!b.minute(120000, T + 120 + 5 * 3600));
+        CHECK(!b.minute(180000, T - 60)); // small correction back over 18:00
+        CHECK(b.adoptions == 2 && b.overrides == 0);
+        CHECK(!b.minute(240000, 0)); // 18:00 again
+    }
+
+    // After forgetSent() one duplicate is accepted
+    {
+        StatusSlots s(6, 18);
+        uint32_t T = utc(2026, 12, 2, 18, 0, 0);
+        step(s, T - 10);
+        CHECK(step(s, T));
+        s.forgetSent();
+        CHECK(!step(s, T - 10));
+        CHECK(step(s, T));
+        CHECK(!step(s, T - 10));
+        CHECK(!step(s, T));
     }
     printf("%d checks, %d failed\n", total, failed);
     return failed != 0;

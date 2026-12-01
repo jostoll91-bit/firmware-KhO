@@ -56,7 +56,8 @@ ProcessMessage TimeSync::handleReceived(const meshtastic_MeshPacket &mp)
         tv.tv_sec = t.time;
         tv.tv_usec = 0;
         // Forced: without it a second time of the same quality (or after phone time) is refused.
-        perhapsSetRTC(RTCQualityFromNet, &tv, true);
+        if (perhapsSetRTC(RTCQualityFromNet, &tv, true) == RTCSetResultSuccess && d == timesync::Decision::OVERRIDE)
+            overridden = true;
     }
 #endif
     return ProcessMessage::CONTINUE;
