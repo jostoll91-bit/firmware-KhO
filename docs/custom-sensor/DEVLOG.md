@@ -468,4 +468,14 @@ erst nach dem Commit feststeht.
 - Größe (Flash): Falle 726 680 → 727 464 B (**+784 B**, 89,2 %), Wind unverändert 728 712 B (89,4 %). RAM Falle 102 204 B.
   Beide Builds ohne Fehler. Die lokale Header-Datei ist jetzt auch für den Fallen-Build nötig (CLAUDE.md).
 - **Nicht geflasht**, wartet auf OK und die Falle am PC.
+- Commit: `9b2e139ca`.
+
+## 2026-12-01 – Weg A Schritt 3: Falle geflasht
+- **USB-Seriennummer der Falle: `1E1B4FFADDAB5471`**, direkt vor dem Flashen im Befehl geprüft. Flash OK (18:30, Stand
+  `9b2e139ca`, 2.7.26.9b2e139). Keine App, API oder CLI.
+- Start 18:30:47: `state=OFFEN`, `no valid time, fallback every 6 h`. Start-Meldung nach 61 s gesendet:
+  `Falle Start: OFFEN | Akku 93% 4.10V` (USB-Betrieb, Akkuwert ist Rauschen).
+- Mitschnitt mit PC-Zeit und Standby-Sperre bis ca. 06:43 am 2026-12-02, Log (temporär):
+  `/tmp/claude-1000/-home-johannes-projects-meshtastic-firmware/29bb8571-2efd-4081-8205-a1d14e68d5e6/scratchpad/trap3.log`
+- Offen: Magnet weg/hin, erste Uhrzeit, `schedule active`, Status 06:00.
 - Commit: dieser Commit (Hash im nächsten Eintrag).

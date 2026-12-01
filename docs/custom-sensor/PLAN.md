@@ -251,7 +251,7 @@ bestehenden Knoten. **Vor jedem Flashen fragen.**
    **2b (freigegeben, gebaut):** Slot-Gedächtnis gegen doppelte 06/18-Meldung, Grenze 5 s → 30 s.
    **2c (freigegeben, gebaut):** Bei `OVERRIDE` Slot-Gedächtnis leeren, WARN.
    **2d (freigegeben, gebaut):** Leeren bei jeder Korrektur über 3 h, auch App-Zeit (`largeJump()`), ersetzt 2c.
-3. **Falle** (gebaut, nicht geflasht): bis dahin Schalter 0 (Größe nur durch 2b–2d geändert). Dann Schalter 2, bauen, messen, fragen, flashen. Test:
+3. **Falle** (geflasht, Test läuft): bis dahin Schalter 0 (Größe nur durch 2b–2d geändert). Dann Schalter 2, bauen, messen, fragen, flashen. Test:
    Start-Meldung, Magnet weg/hin, `schedule active` ohne App, Status um 18:00 oder 06:00.
 4. **Abschluss:** Doku. Pushen nur auf Wunsch.
 
