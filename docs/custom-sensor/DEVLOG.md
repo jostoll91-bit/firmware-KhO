@@ -477,5 +477,12 @@ erst nach dem Commit feststeht.
   `Falle Start: OFFEN | Akku 93% 4.10V` (USB-Betrieb, Akkuwert ist Rauschen).
 - Mitschnitt mit PC-Zeit und Standby-Sperre bis ca. 06:43 am 2026-12-02, Log (temporär):
   `/tmp/claude-1000/-home-johannes-projects-meshtastic-firmware/29bb8571-2efd-4081-8205-a1d14e68d5e6/scratchpad/trap3.log`
-- Offen: Magnet weg/hin, erste Uhrzeit, `schedule active`, Status 06:00.
+- Commit: `8191a421c`.
+
+## 2026-12-01 – Weg A Schritt 3: Magnet-Test bestanden, Windboard außer Betrieb
+- 18:43:29 Magnet weg → `ZU (gefangen oder Kabelbruch)`, 18:43:43 Magnet hin → `OFFEN`, jeweils sofort gesendet und von
+  einem anderen Knoten weitergeleitet (implizites ACK nach 2–6 s, auch bei der Start-Meldung). Kein Neustart.
+- Nutzer bestätigt: Start-Meldung, `ZU` und `OFFEN` kamen **als ntfy-Push über HA** an. MQTT/HA-Ankunft der Falle damit belegt ✅.
+- Windboard ist vorerst außer Betrieb (OPEN.md).
+- Offen: erste Uhrzeit, `schedule active`, Status 06:00.
 - Commit: dieser Commit (Hash im nächsten Eintrag).

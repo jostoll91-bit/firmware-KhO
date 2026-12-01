@@ -1,11 +1,13 @@
 # Offene Punkte und Ideen
 
 ## Wiederaufnahme (Stand 2026-12-01)
-Auf dem Wind-Board (USB-Seriennummer im DEVLOG) läuft Weg A Schritt 2 (Übernahme, Stand `67c19b50a`, 5-s-Grenze, 30-min-Takt).
+- **Windboard ist vorerst außer Betrieb.** Darauf ist noch `67c19b50a` (Weg A Schritt 2, 5-s-Grenze, ohne 2b–2d). **Vor der
+  nächsten Inbetriebnahme den aktuellen Stand flashen** (Seriennummer `EF0620E908252CC0` prüfen, vorher fragen).
+
 1. **Weg A (PLAN.md, letzter Abschnitt):** Schritt 2 ist bestanden (DEVLOG).
-   Schritt 2b–2d (Slot-Gedächtnis, 30 s, Leeren bei Korrektur über 3 h) ist gebaut, nicht geflasht. Schritt 3 (Falle) ist geflasht, Mitschnitt bis 2026-12-02 ca. 06:43 (Pfad im DEVLOG), dann auswerten. Danach Windboard (vorher fragen). Keine App, API oder CLI.
-2. `d≈0` (Spitze auf Delle) und `d=ERR` sind noch nicht getestet.
-3. HA einrichten (`homeassistant-wind-example.yaml`) und testen.
+   Schritt 2b–2d (Slot-Gedächtnis, 30 s, Leeren bei Korrektur über 3 h) läuft auf der Falle, noch nicht auf dem Windboard. Schritt 3 (Falle) ist geflasht, Mitschnitt bis 2026-12-02 ca. 06:43 (Pfad im DEVLOG), dann auswerten. Keine App, API oder CLI.
+2. Wenn das Windboard wieder läuft: `d≈0` (Spitze auf Delle) und `d=ERR` testen (noch offen).
+3. Ebenso HA für den Wind einrichten (`homeassistant-wind-example.yaml`) und testen.
 
 ## Uhrzeit
 - Diagnose abgeschlossen (DEVLOG 2026-12-01). Bis Weg A läuft, kommt die Zeit nur von der App, nach Neustart ohne App
