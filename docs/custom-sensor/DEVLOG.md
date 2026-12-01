@@ -391,4 +391,9 @@ erst nach dem Commit feststeht.
 - Gegenprobe: Zeit in den stündlichen Gateway-Positionen (dort mindestens NTP-/App-Qualität) −2,0 bis −2,4 s (5 Pakete).
 - Windtakt: 9 Fenster im 30-min-Abstand, 9 Meldungen gesendet, je 60/60 gültig, kein Neustart.
 - `serlog.py`: Die erste Zeile nach einer Pause bekam einen zu frühen Stempel (Farbcode zählte als Zeilenanfang). Korrigiert.
+- Commit: `eabfe1e49`.
+
+## 2026-12-01 – Weg A Schritt 2: Übernahme am Windboard gebaut
+- Schalter im Wind-Env auf `CUSTOM_SENSOR_TIME_SYNC=2`. Falle weiter ohne Schalter (aus).
+- Größe im DEVLOG-Eintrag zu Schritt 1 (Wind 728 360 B, Falle 726 344 B). **Nicht geflasht**, wartet auf OK.
 - Commit: dieser Commit (Hash im nächsten Eintrag).
