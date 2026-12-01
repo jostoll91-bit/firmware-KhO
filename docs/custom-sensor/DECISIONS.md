@@ -128,3 +128,17 @@ Kurz und mit Begründung. Basis: Firmware v2.7.26, Board `seeed_xiao_nrf52840_ki
   wird mit der zuletzt gemeldeten Richtung, nach der Sperre kommt also nur der Endstand. Beides einzeln abschaltbar.
 - **Batterie in HA aufgenommen** (Sensor und Akku-Regel), obwohl im USB-Betrieb Rauschen. Wunsch des Nutzers.
 - **Uhrzeit: erst Diagnose, dann entscheiden.** Keine Korrektur ohne neue Freigabe.
+
+## Uhrzeit aus Gateway-Telemetrie (2026-12-01)
+- **Weg A statt GPS oder HA-Nachricht:** Die Telemetrie kommt ohnehin stündlich und enthält die Zeit. Keine Änderung an
+  bestehenden Knoten, kein zusätzlicher Funkverkehr. Eine Textnachricht aus HA bräuchte am Gateway Downlink und einen
+  Kanal `mqtt`. `sendposition` scheitert an der fehlenden Quelle (`LOC_UNSET`).
+- **Nur ein festgelegter Knoten**, nur Primary-Channel, nur Broadcast, nicht über MQTT. Schützt nicht vor jemandem mit
+  Kanalschlüssel.
+- **Knotennummer in lokaler Header-Datei** (`TimeSyncNode.local.h`, nicht im Git), damit sie mit diesem Feature nicht
+  veröffentlicht wird. Fehlt sie, bricht der Build ab.
+- **3-h-Grenze mit Ausnahme:** Einzelne Ausreißer werden verworfen. Drei aufeinanderfolgende, untereinander konsistente
+  (±60 s, verglichen mit dem ersten und dem vorherigen) werden übernommen. Sonst bliebe eine falsche erste Zeit bis zum
+  Neustart bestehen.
+- **Unter 5 s kein Nachstellen**, damit die Uhr um 06/18 Uhr nicht zurückspringt und doppelt meldet.
+- **`SinglePortModule` statt `ProtobufModule`**, weil Letzteres nicht lesbare Pakete für alle anderen Module stoppt.

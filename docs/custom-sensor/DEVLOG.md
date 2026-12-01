@@ -345,4 +345,25 @@ erst nach dem Commit feststeht.
 ## 2026-11-30 – Solarknoten: Feste Position ist an
 - Laut Nutzer aktiviert. Empfänger verwerfen seine Zeit damit in jedem Fall. Auswertung des Nacht-Mitschnitts am
   2026-12-01 nach 11:10.
+- Commit: `38dc02dba`.
+
+## 2026-12-01 – Uhrzeit-Diagnose abgeschlossen, Weg A Schritt 1 (Nur-Log) gebaut
+- **Diagnose:** Der Heltec V4 hat **kein GPS** (Nutzer), er ist im WLAN. Nach dem Eintragen der festen Position am Gateway
+  kamen zwei Positionen (Uptime 39260 und 39560 s), `time=1796110407` = 08:33:27, passend zur PC-Uhr (ca. 1 min genau).
+  Verworfen mit `unknown or manual source` (feste Position = `LOC_MANUAL`). Vom Solarknoten kam in der Nacht keine
+  Position, nur ein Telemetrie-Paket. Ergebnis: Kein Knoten im Netz liefert Positionszeit, die Empfänger übernehmen.
+- Gateway-Telemetrie kam ab Uptime 1821 s alle ca. 3600 s ohne Lücke (bis 37830 s). Zeitwert darin noch nicht geprüft.
+- Nacht-Mitschnitt auf Wunsch um ca. 09:20 beendet (statt 11:09).
+- **Schritt 1:** `TimeSync.{h,cpp}`, `TimeSyncRules.h` (Regeln, PLAN.md), Anlegen im Konstruktor der Basisklasse.
+  Windboard: `CUSTOM_SENSOR_TIME_SYNC=1` (nur Log). Falle: nicht gesetzt (aus). `serlog.py` mit Option `stamp` (PC-Zeit).
+- PC-Test `tools/test_timesync_rules.cpp`: 78 Prüfungen, 0 Fehler (UBSan/ASan). Build ohne Header-Datei bricht wie
+  gewünscht mit `#error` ab.
+- Größe (Flash / RAM):
+
+  | | vorher | nachher | Differenz |
+  |---|---|---|---|
+  | Falle (aus) | 726 344 / 102 204 B | 726 344 / 102 204 B | **0** |
+  | Wind, nur Log (1) | 727 592 / 102 196 B | 728 312 / 102 196 B | **+720 B** |
+  | Wind, Übernahme (2, nur gebaut) | 727 592 / 102 196 B | 728 360 / 102 196 B | **+768 B** |
+- **Nicht geflasht**, wartet auf OK des Nutzers.
 - Commit: dieser Commit (Hash im nächsten Eintrag).

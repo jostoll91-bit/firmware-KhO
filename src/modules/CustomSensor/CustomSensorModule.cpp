@@ -7,10 +7,16 @@
 #include "PowerStatus.h"
 #include "RTC.h"
 #include "Router.h"
+#include "TimeSync.h"
 #include "mesh/Channels.h"
 #include <string.h>
 
-CustomSensorModule::CustomSensorModule(const char *threadName) : concurrency::OSThread(threadName) {}
+CustomSensorModule::CustomSensorModule(const char *threadName) : concurrency::OSThread(threadName)
+{
+#if CUSTOM_SENSOR_TIME_SYNC
+    new TimeSync(); // registers itself as a mesh module and lives forever
+#endif
+}
 
 bool CustomSensorModule::sendText(const char *text)
 {

@@ -1,23 +1,20 @@
 # Offene Punkte und Ideen
 
-## Wiederaufnahme (Stand 2026-11-30)
+## Wiederaufnahme (Stand 2026-12-01)
 Auf dem Wind-Board läuft die Endversion (30 min, geflasht 2026-11-30).
-1. 30-min-Takt bestätigt (DEVLOG).
+1. **Weg A (PLAN.md, letzter Abschnitt):** Nur-Log-Version ist gebaut. Nächster Schritt: nach OK flashen, mindestens
+   3 Telemetrie-Pakete (ca. 3 h) ohne App-Verbindung mit `serlog.py ... stamp` mitschneiden, Abweichung auswerten.
 2. `d≈0` (Spitze auf Delle) und `d=ERR` sind noch nicht getestet.
 3. HA einrichten (`homeassistant-wind-example.yaml`) und testen.
-4. Uhrzeit-Diagnose (PLAN.md, Schritt C): Nacht-Mitschnitt läuft, danach auswerten.
 
 ## Uhrzeit
-- **Uhrzeit kommt bisher nur von der App** (laut Nutzer), nicht per Mesh. Nach Neustart ohne App meldet die Falle nur
-  alle 6 h statt 06/18. Ursache nicht bewiesen, Diagnose in PLAN.md. Kandidaten als Zeitquelle: Solarknoten und der
-  Heltec V4 (MQTT-Knoten mit GPS).
-  - Vermutung Heltec: kein GPS-Fix seit Neustart, dann sendet er keine Position (PositionModule.cpp:344). Nach
-    erfolgloser Suche wartet er bis zum Update-Intervall (12 h).
-  - Vermutung Solarknoten: Pakete ohne Zeit (`time=0`). Der Empfänger behält dann die alte Zeit (NodeDB.cpp:1747), das
-    erklärt den stehenden Zeitstempel. Laut Nutzer ist
-    „Feste Position“ dort an. Die Quelle ist dann `LOC_MANUAL` und die Zeit wird auf jeden Fall verworfen
-    (PositionModule.cpp:136). Dass zusätzlich `time=0` ist, ist weiter nur vermutet.
-  - Idee (nicht freigegeben): Zeit aus der Telemetrie eines festgelegten Knotens (Heltec) übernehmen, in der Basisklasse.
+- Diagnose abgeschlossen (DEVLOG 2026-12-01). Bis Weg A läuft, kommt die Zeit nur von der App, nach Neustart ohne App
+  meldet die Falle alle 6 h statt 06/18.
+- Nach einem Neustart gilt bis zum ersten Telemetrie-Paket (bis ca. 1 h, bei Verlust länger) der 6-h-Takt. Eine dabei
+  verpasste 06/18-Meldung wird nicht nachgeholt, der 13-h-Lebenszeichen-Alarm in HA kann fälschlich auslösen.
+- Telemetrie verrät die Zeitqualität nicht. Hat das Gateway eine falsche Zeit, ist die erste Übernahme falsch. Korrektur:
+  Abweichung bis 3 h sofort, darüber nach 3 konsistenten Paketen in Folge (ca. 2–3 h).
+- Rückweg: `CUSTOM_SENSOR_TIME_SYNC` auf 0, neu flashen.
 
 ## Batterie / USB
 - **Test mit echtem Akku zurückgestellt (kein Akku verfügbar).** Alles läuft im USB-Betrieb. Der Akkuwert im Text
@@ -62,6 +59,8 @@ Auf dem Wind-Board läuft die Endversion (30 min, geflasht 2026-11-30).
 - **Rolle SENSOR + `is_power_saving` im Dauerbetrieb?** Auf dem nRF52 heißt "Deep Sleep" in v2.7.26
   `delay(sds_secs)` + `NVIC_SystemReset()` (main-nrf52.cpp:466). Folgen: kein Interrupt-Handling währenddessen,
   Uhrzeit nach dem Reset weg. So ist es für den Fallenmelder ungeeignet. Alternativen prüfen.
+- **Beim Energiesparen den Empfang der Gateway-Telemetrie prüfen** (Weg A): Ein schlafendes Board verpasst sie, und nach
+  dem Reset aus dem Deep Sleep ist die Uhrzeit weg.
 - **CLIENT_MUTE** als Rolle prüfen: Fremde Pakete werden nicht weitergeleitet, das spart Sendezeit.
 
 ## Zustellsicherheit

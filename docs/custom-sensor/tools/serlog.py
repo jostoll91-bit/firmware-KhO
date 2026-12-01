@@ -4,6 +4,7 @@
 `pio device monitor` needs an interactive terminal, so it cannot be used from scripts.
 Usage (PlatformIO's Python ships pyserial):
     ~/.platformio/penv/bin/python -I docs/custom-sensor/tools/serlog.py /dev/ttyACM0 120 /path/to/out.log
+A 4th argument "stamp" prefixes each line with the PC time: [<unix seconds> <local time>].
 Filter afterwards, e.g.:
     grep -a "TrapSensor" out.log | sed 's/\x1b\[[0-9;]*m//g'
 """
@@ -13,7 +14,23 @@ import time
 import serial
 
 port, secs, out = sys.argv[1], float(sys.argv[2]), sys.argv[3]
+stamp = len(sys.argv) > 4 and sys.argv[4] == "stamp"
 end = time.time() + secs
+line_start = True
+
+
+def stamped(data):
+    """Insert the receive time at every line start (accurate to about 0.5 s)."""
+    global line_start
+    now = time.time()
+    prefix = ("[%.1f %s] " % (now, time.strftime("%H:%M:%S", time.localtime(now)))).encode()
+    res = b""
+    for part in data.splitlines(keepends=True):
+        res += (prefix if line_start else b"") + part
+        line_start = part.endswith(b"\n")
+    return res
+
+
 with open(out, "wb") as f:
     while time.time() < end:
         try:
@@ -25,7 +42,7 @@ with open(out, "wb") as f:
             while time.time() < end:
                 d = s.read(4096)
                 if d:
-                    f.write(d)
+                    f.write(stamped(d) if stamp else d)
                     f.flush()
         except Exception:
             f.write(b"\n--- port lost, reconnecting ---\n")

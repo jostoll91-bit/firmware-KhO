@@ -141,7 +141,7 @@ gegenprüfen.
 
 ---
 
-# Plan vom 2026-11-30 (freigegeben, A geflasht, B vorbereitet, C läuft): Windsensor abschließen, HA einrichten, Uhrzeit per Mesh diagnostizieren
+# Plan vom 2026-11-30 (A geflasht, B vorbereitet, C abgeschlossen): Windsensor abschließen, HA einrichten, Uhrzeit per Mesh diagnostizieren
 
 ## Context
 - **Stand:** Windsensor Schritt 5 ist committet (`6266a02b3`). Auf dem Board läuft die sendende Version mit 5-min-Takt.
@@ -227,3 +227,29 @@ Jeder Knoten, der 1–3 erfüllt, dient als Zeitquelle.
 
 ## Reihenfolge
 A → B → C. C läuft über Nacht auf der 30-min-Endversion und misst so zugleich den Dauerbetrieb.
+
+# Plan vom 2026-12-01 (freigegeben): Uhrzeit aus Gateway-Telemetrie (Weg A)
+
+Empfänger in `src/modules/CustomSensor/` (`TimeSync.*`, `TimeSyncRules.h`), gemeinsam für alle Sensoren. Schalter
+`CUSTOM_SENSOR_TIME_SYNC`: 0 aus (Standard), 1 nur Log, 2 übernehmen. Keine Upstream-Datei, keine Einstellung an
+bestehenden Knoten. **Vor jedem Flashen fragen.**
+
+## Regeln, in dieser Reihenfolge
+1. Nur Geräte-Telemetrie vom Gateway, Primary-Channel, Broadcast, nicht über MQTT.
+2. Vor `BUILD_EPOCH` oder mehr als 40 Jahre danach: verwerfen (`INVALID`).
+3. App-Zeit jünger als 24 h: nur loggen (`PHONE_RECENT`).
+4. Noch keine Zeit: übernehmen (`FIRST`).
+5. Abweichung bis 3 h: übernehmen (`CORRECT`), unter 5 s nichts tun (`KEEP`).
+6. Abweichung über 3 h: nur loggen (`OUTLIER`, WARN). Das dritte von 3 aufeinanderfolgenden, untereinander konsistenten
+   (±60 s nach Abzug der verstrichenen Zeit) wird übernommen (`OVERRIDE`, WARN). Jedes andere Ergebnis bricht die Serie ab.
+
+## Schritte (je ein Commit mit Doku)
+1. **Nur-Log am Windboard** (gebaut): flashen nach OK, mindestens 3 Pakete (ca. 3 h) ohne App. `serlog.py ... stamp`,
+   Abweichung = `t` minus PC-Stempel. Weiter nur, wenn jede Abweichung ≤ 10 s, sonst vorlegen.
+2. **Übernahme am Windboard:** Schalter 2, fragen, flashen, ohne App. Erwartet: Zeit nach ≤ ca. 1 h, Log zeigt Uhrzeit statt
+   `??:??:??`, 30-min-Takt bleibt.
+3. **Falle:** bis dahin Schalter 0 und Größe unverändert. Dann Schalter 2, bauen, messen, fragen, flashen. Test:
+   Start-Meldung, Magnet weg/hin, `schedule active` ohne App, Status um 18:00 oder 06:00.
+4. **Abschluss:** Doku. Pushen nur auf Wunsch.
+
+Flash-Kosten je Schritt messen, über 4 kB anhalten und fragen.

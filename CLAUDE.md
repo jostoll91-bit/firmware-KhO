@@ -63,6 +63,17 @@ Senden/Zeitplan/Batterie (gemeinsam), aber nicht überengineeren.
 - Log lesen: `pio device monitor` geht hier nicht (braucht interaktives Terminal). Stattdessen:
   `~/.platformio/penv/bin/python -I docs/custom-sensor/tools/serlog.py /dev/ttyACM0 <sek> <datei>`
   (übersteht Resets; lange Mitschnitte im Hintergrund starten)
+## Lokale Header-Datei für die Uhrzeit (nicht im Git)
+Nötig, sobald `CUSTOM_SENSOR_TIME_SYNC` 1 oder 2 ist. Fehlt sie, bricht der Build mit `#error` ab. Nach einem frischen
+Klon einmal anlegen (Nummer des Gateways steht in der App, `!a1b2c3d4` wird zu `0xa1b2c3d4`):
+1. `echo 'src/modules/CustomSensor/TimeSyncNode.local.h' >> .git/info/exclude`
+2. Datei `src/modules/CustomSensor/TimeSyncNode.local.h` mit diesem Inhalt:
+   ```cpp
+   #pragma once
+   #define CUSTOM_SENSOR_TIME_NODE 0xa1b2c3d4
+   ```
+Nie committen, echte Nummer nicht in diese Datei oder die Beispiele schreiben.
+
 ## Dokumentation
 - Ordner `docs/custom-sensor/` (eigener Unterordner, damit es keine Konflikte mit
   Upstream-Dateien beim Rebase gibt). Schlank halten, Deutsch.
