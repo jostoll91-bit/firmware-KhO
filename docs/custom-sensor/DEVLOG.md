@@ -461,4 +461,11 @@ erst nach dem Commit feststeht.
 - Windtakt: 9 Fenster im 30-min-Abstand, je 60/60 gültig, 9 Meldungen gesendet. Kein Neustart (Laufzeit nie rückwärts).
 - **Schritt 2 bestanden ✅.** Nicht am Gerät gesehen: `CORRECT`, `OUTLIER`, `OVERRIDE`, `PHONE_RECENT` und Schritt 2b–2d,
   nur per PC-Test geprüft.
+- Commit: `ecd9ea0a4`.
+
+## 2026-12-01 – Weg A Schritt 3: Zeit-Schalter für die Falle (gebaut)
+- `CUSTOM_SENSOR_TIME_SYNC=2` steht jetzt im Fallen-Env, das Wind-Env erbt ihn. Kein C++-Code geändert.
+- Größe (Flash): Falle 726 680 → 727 464 B (**+784 B**, 89,2 %), Wind unverändert 728 712 B (89,4 %). RAM Falle 102 204 B.
+  Beide Builds ohne Fehler. Die lokale Header-Datei ist jetzt auch für den Fallen-Build nötig (CLAUDE.md).
+- **Nicht geflasht**, wartet auf OK und die Falle am PC.
 - Commit: dieser Commit (Hash im nächsten Eintrag).

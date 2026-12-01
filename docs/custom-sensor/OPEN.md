@@ -3,7 +3,7 @@
 ## Wiederaufnahme (Stand 2026-12-01)
 Auf dem Wind-Board (USB-Seriennummer im DEVLOG) läuft Weg A Schritt 2 (Übernahme, Stand `67c19b50a`, 5-s-Grenze, 30-min-Takt).
 1. **Weg A (PLAN.md, letzter Abschnitt):** Schritt 2 ist bestanden (DEVLOG).
-   Schritt 2b–2d (Slot-Gedächtnis, 30 s, Leeren bei Korrektur über 3 h) ist gebaut, nicht geflasht. Danach Schritt 3 (Falle). Keine App, API oder CLI.
+   Schritt 2b–2d (Slot-Gedächtnis, 30 s, Leeren bei Korrektur über 3 h) ist gebaut, nicht geflasht. Schritt 3 (Falle) ist gebaut, wartet auf OK zum Flashen. Keine App, API oder CLI.
 2. `d≈0` (Spitze auf Delle) und `d=ERR` sind noch nicht getestet.
 3. HA einrichten (`homeassistant-wind-example.yaml`) und testen.
 
@@ -16,7 +16,7 @@ Auf dem Wind-Board (USB-Seriennummer im DEVLOG) läuft Weg A Schritt 2 (Übernah
   Abweichung bis 3 h sofort, darüber nach 3 konsistenten Paketen in Folge (ca. 2–3 h).
 - Slot-Gedächtnis: Nach einem Neustart oder einer Korrektur über 3 h ist es leer, dann ist eine doppelte Statusmeldung
   möglich. Mehrere kleine Korrekturen (je bis 3 h) leeren es nicht.
-- Rückweg: `CUSTOM_SENSOR_TIME_SYNC` auf 0, neu flashen.
+- Rückweg: `CUSTOM_SENSOR_TIME_SYNC` im Fallen-Env auf 0 (gilt auch für Wind), neu flashen.
 
 ## Batterie / USB
 - **Test mit echtem Akku zurückgestellt (kein Akku verfügbar).** Alles läuft im USB-Betrieb. Der Akkuwert im Text
