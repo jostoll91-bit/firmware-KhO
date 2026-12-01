@@ -63,6 +63,8 @@ Auf dem Wind-Board (USB-Seriennummer im DEVLOG) läuft die Nur-Log-Version von W
   Uhrzeit nach dem Reset weg. So ist es für den Fallenmelder ungeeignet. Alternativen prüfen.
 - **Beim Energiesparen den Empfang der Gateway-Telemetrie prüfen** (Weg A): Ein schlafendes Board verpasst sie, und nach
   dem Reset aus dem Deep Sleep ist die Uhrzeit weg.
+- **Sprungerkennung nutzt `millis()`** (`StatusSlots::largeJump()`): Bei Schlafmodi prüfen, ob `millis()` weiterläuft,
+  sonst Fehlauslösung nach dem Aufwachen (Slot-Gedächtnis wird geleert, doppelte Statusmeldung möglich).
 - **CLIENT_MUTE** als Rolle prüfen: Fremde Pakete werden nicht weitergeleitet, das spart Sendezeit.
 
 ## Zustellsicherheit

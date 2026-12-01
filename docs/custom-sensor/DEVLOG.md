@@ -441,4 +441,8 @@ erst nach dem Commit feststeht.
 - Größe (Flash): Falle aus 726 472 → 726 680 B (**+208**), Falle Schalter 2 (nur gemessen) 727 416 → 727 464 B (**+48**),
   Wind 728 664 → 728 712 B (**+48**).
 - **Nicht geflasht.**
+- Commit: `6f4cdcf0b`.
+
+## 2026-12-01 – OPEN: Sprungerkennung und Schlafmodi
+- Auf Wunsch in OPEN.md (Energie) ergänzt: `millis()` bei Schlafmodi prüfen. Nur Doku.
 - Commit: dieser Commit (Hash im nächsten Eintrag).
