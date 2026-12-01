@@ -24,21 +24,12 @@ class TimeSync : public SinglePortModule
   public:
     TimeSync();
 
-    /// True exactly once after the clock was set by a large correction (Decision::OVERRIDE).
-    bool takeOverride()
-    {
-        bool o = overridden;
-        overridden = false;
-        return o;
-    }
-
   protected:
     bool wantPacket(const meshtastic_MeshPacket *p) override;
     ProcessMessage handleReceived(const meshtastic_MeshPacket &mp) override;
 
   private:
     timesync::Rules rules;
-    bool overridden = false;
 };
 
 #endif

@@ -430,4 +430,15 @@ erst nach dem Commit feststeht.
 - Größe: Wind 728 472 → 728 664 B (**+192 B**). Falle (Schalter aus) unverändert 726 472 B. Falle mit
   Schalter 2 (nur zur Messung gebaut): 727 416 B, also +944 B gegenüber aus.
 - **Nicht geflasht.**
+- Commit: `be4dbaff7`.
+
+## 2026-12-01 – Weg A Schritt 2d: Leeren bei jeder Uhrkorrektur über 3 h (gebaut)
+- Auf Wunsch auch für App-Zeit, ohne Upstream-Dateien: `StatusSlots::largeJump()` vergleicht bei jedem Lauf (≤ 60 s) die Uhr
+  mit der verstrichenen Zeit (`millis()`). Ersetzt die Verbindung `TimeSync` → Zeitplan aus 2c. Wirkt auch mit Schalter 0.
+- PC-Test: App-Zeit ±4 h, ±2, ±5, ±15 Tage, Grenze 3 h in beide Richtungen, `millis()`-Überlauf, lange Pause. 603 432
+  Prüfungen (minutenweise), 0 Fehler. Sechs Gegenproben mit absichtlich eingebauten Fehlern, alle erkannt. Die Lücke
+  „verstrichene Zeit ignoriert“ fiel dabei zuerst durch, Test ergänzt.
+- Größe (Flash): Falle aus 726 472 → 726 680 B (**+208**), Falle Schalter 2 (nur gemessen) 727 416 → 727 464 B (**+48**),
+  Wind 728 664 → 728 712 B (**+48**).
+- **Nicht geflasht.**
 - Commit: dieser Commit (Hash im nächsten Eintrag).

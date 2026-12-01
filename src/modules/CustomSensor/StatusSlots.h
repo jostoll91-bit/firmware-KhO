@@ -5,12 +5,15 @@
 // (docs/custom-sensor/tools/test_status_slots.cpp).
 
 #include "BerlinTime.h"
+#include "TimeSyncRules.h"
 #include <stdint.h>
 
 class StatusSlots
 {
   public:
     static constexpr uint8_t MEMORY = 32; // remembered sent slots, 16 days at two per day
+
+    static constexpr int64_t LARGE_JUMP_SECS = timesync::MAX_DIFF_SECS;
 
     StatusSlots(uint32_t hourA, uint32_t hourB) : hourA(hourA), hourB(hourB) {}
 
@@ -41,6 +44,18 @@ class StatusSlots
         return passed && !wasSent(slot);
     }
 
+    /// True if the clock was set by more than LARGE_JUMP_SECS since the last call, compared with the
+    /// time that really passed (rounding: +-1 s). The first time after boot is not a jump.
+    /// Call it at least every few days, unsigned subtraction handles the millis() wrap.
+    bool largeJump(uint32_t utc, uint32_t nowMs)
+    {
+        int64_t diff = (int64_t)utc - ((int64_t)refUtc + (uint32_t)(nowMs - refMs) / 1000);
+        bool jump = refUtc != 0 && (diff > LARGE_JUMP_SECS || diff < -LARGE_JUMP_SECS);
+        refUtc = utc;
+        refMs = nowMs;
+        return jump;
+    }
+
     /// Forget all sent slots, for a large clock correction: rather one duplicate than silent slots.
     void forgetSent()
     {
@@ -61,6 +76,9 @@ class StatusSlots
     int32_t sent[MEMORY] = {0}; // ring of sent slots. Exact slots instead of a maximum: after a wrong
                                 // time in the future, the real slots must still be reported.
     uint8_t next = 0;
+
+    uint32_t refUtc = 0; // time at the last largeJump() call, 0 = none yet
+    uint32_t refMs = 0;  // millis() at that call
 
     bool wasSent(int32_t slot) const
     {

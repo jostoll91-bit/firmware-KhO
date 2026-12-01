@@ -3,7 +3,7 @@
 ## Wiederaufnahme (Stand 2026-12-01)
 Auf dem Wind-Board (USB-Seriennummer im DEVLOG) läuft die Nur-Log-Version von Weg A (geflasht 2026-12-01, 30-min-Takt).
 1. **Weg A (PLAN.md, letzter Abschnitt):** Schritt 2 ist geflasht, Mitschnitt bis ca. 18:01 (Pfad im DEVLOG), dann auswerten.
-   Schritt 2b/2c (Slot-Gedächtnis, 30 s, Leeren bei großer Korrektur) ist gebaut, nicht geflasht. Danach Schritt 3 (Falle). Keine App, API oder CLI.
+   Schritt 2b–2d (Slot-Gedächtnis, 30 s, Leeren bei Korrektur über 3 h) ist gebaut, nicht geflasht. Danach Schritt 3 (Falle). Keine App, API oder CLI.
 2. `d≈0` (Spitze auf Delle) und `d=ERR` sind noch nicht getestet.
 3. HA einrichten (`homeassistant-wind-example.yaml`) und testen.
 
@@ -14,9 +14,8 @@ Auf dem Wind-Board (USB-Seriennummer im DEVLOG) läuft die Nur-Log-Version von W
   verpasste 06/18-Meldung wird nicht nachgeholt, der 13-h-Lebenszeichen-Alarm in HA kann fälschlich auslösen.
 - Telemetrie verrät die Zeitqualität nicht. Hat das Gateway eine falsche Zeit, ist die erste Übernahme falsch. Korrektur:
   Abweichung bis 3 h sofort, darüber nach 3 konsistenten Paketen in Folge (ca. 2–3 h).
-- Slot-Gedächtnis: Nach einem Neustart ist es leer. Springt die Uhr danach über einen schon gesendeten Termin zurück oder
-  ist der Termin älter als 32 gesendete Slots, ist eine Wiederholung möglich. Umgekehrt bleibt ein Termin stumm, wenn er
-  schon einmal gemeldet wurde (nur noch, wenn die App-Zeit die Uhr um Tage verstellt, bis zu 16 Tage). Alarme bei Zustandswechsel sind nicht betroffen.
+- Slot-Gedächtnis: Nach einem Neustart oder einer Korrektur über 3 h ist es leer, dann ist eine doppelte Statusmeldung
+  möglich. Mehrere kleine Korrekturen (je bis 3 h) leeren es nicht.
 - Rückweg: `CUSTOM_SENSOR_TIME_SYNC` auf 0, neu flashen.
 
 ## Batterie / USB

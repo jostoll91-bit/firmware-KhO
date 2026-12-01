@@ -145,7 +145,8 @@ Kurz und mit Begründung. Basis: Firmware v2.7.26, Board `seeed_xiao_nrf52840_ki
 - **Gesendete 06/18-Slots werden einzeln gemerkt** (32 Stück, 16 Tage, im RAM), damit kein Uhrsprung eine Meldung
   wiederholt. Kein „höchster Slot“: Nach einer falschen Zeit in der Zukunft blieben sonst die echten Meldungen aus.
   Als gesendet zählt nur, was wirklich abgesetzt wurde.
-- **Bei großer Korrektur (Regel 6) wird das Slot-Gedächtnis geleert** (Nutzer): lieber einmal eine doppelte Statusmeldung
-  als bis zu 16 Tage stumme Termine. Bei Korrekturen bis 3 h bleibt es, sonst käme die Dopplung zurück.
+- **Bei jeder Uhrkorrektur über 3 h wird das Slot-Gedächtnis geleert** (Nutzer), egal ob durch App oder Regel 6: lieber
+  einmal eine doppelte Statusmeldung als bis zu 16 Tage stumme Termine. Erkannt über `millis()` in der Basisklasse statt
+  in den Zeitquellen, damit keine Quelle vergessen wird. Bis 3 h bleibt es, sonst käme die Dopplung zurück.
 - **`SinglePortModule` statt `ProtobufModule`**, weil Letzteres nicht lesbare Pakete für alle anderen Module stoppt.
 - **Board vor dem Flashen per USB-Seriennummer bestimmen** (DEVLOG), weil Falle und Windboard am Port gleich aussehen.

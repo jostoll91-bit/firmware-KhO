@@ -36,7 +36,7 @@ struct Board {
     StatusSlots slots{6, 18};
     timesync::Rules rules;
     uint32_t own = 0;
-    int overrides = 0, adoptions = 0;
+    int overrides = 0, adoptions = 0, jumps = 0;
 
     /// One minute passes. Returns true if a status was sent. gateway = 0: no packet in this minute.
     bool minute(uint32_t ms, uint32_t gateway)
@@ -49,10 +49,11 @@ struct Board {
                 own = gateway;
                 adoptions++;
             }
-            if (d == timesync::Decision::OVERRIDE) {
-                overrides++;
-                slots.forgetSent();
-            }
+            overrides += d == timesync::Decision::OVERRIDE;
+        }
+        if (own && slots.largeJump(own, ms)) {
+            jumps++;
+            slots.forgetSent();
         }
         return own && step(slots, own);
     }
@@ -88,6 +89,7 @@ static void wrongThenCorrected(int64_t error, int wrongHours)
     }
     CHECK(expected >= 38);
     CHECK(got == expected);
+    CHECK(b.jumps == 1);
     CHECK(b.overrides == 1);
 }
 
@@ -236,6 +238,70 @@ int main()
         CHECK(step(s, T));
         CHECK(!step(s, T - 10));
         CHECK(!step(s, T));
+    }
+    // Phone time: the app sets the clock directly, the time rules are not involved
+    for (int64_t error : {4 * 3600, 2 * 86400, 5 * 86400, 15 * 86400, -4 * 3600, -2 * 86400, -5 * 86400, -15 * 86400}) {
+        Board b;
+        uint32_t start = utc(2026, 12, 2, 7, 30, 0), i = 0, m = 15 * 1440;
+        b.own = start - 60 + error;
+        for (; i < m; i++)
+            b.minute(i * 60000, 0); // 15 days with the wrong time
+        CHECK(b.jumps == 0);
+        b.own = start + i * 60 - 60; // app connects
+        int32_t last = b.slots.slotAt(b.own);
+        for (; i < 2 * m; i++) {
+            int32_t slot = b.slots.slotAt(start + i * 60);
+            bool sentNow = b.minute(i * 60000, 0);
+            // i == m: a forward correction may report the current slot at once
+            CHECK(i == m ? (sentNow == (error < 0)) : (sentNow == (slot > last)));
+            last = slot;
+        }
+        CHECK(b.jumps == 1);
+    }
+
+    // Border 3 h in both directions, first time, normal running, millis() wrap
+    for (int s = -1; s <= 1; s += 2) {
+        uint32_t T = utc(2026, 12, 2, 18, 0, 0);
+        StatusSlots a(6, 18);
+        CHECK(!a.largeJump(T, 1000)); // first time
+        CHECK(!a.largeJump(T + 60, 61000));
+        CHECK(!a.largeJump(T + 60 + s * 10800, 61000));
+        CHECK(a.largeJump(T + 60 + s * 10800 + s * 10801, 61000));
+        CHECK(!a.largeJump(T + 60 + s * 10800 + s * 10801, 61000)); // only once
+        StatusSlots w(6, 18);
+        w.largeJump(T, UINT32_MAX - 30000);
+        CHECK(!w.largeJump(T + 60, 29999)); // wrap, 60 s
+        CHECK(w.largeJump(T + 60 + s * 10802, 29999));
+    }
+    // A long gap between two calls is elapsed time, not a jump. A clock that stood still is one.
+    {
+        uint32_t T = utc(2026, 12, 2, 18, 0, 0);
+        StatusSlots a(6, 18), b(6, 18);
+        a.largeJump(T, 1000);
+        CHECK(!a.largeJump(T + 5 * 3600, 1000 + 5 * 3600000));
+        b.largeJump(T, 1000);
+        CHECK(b.largeJump(T, 1000 + 5 * 3600000));
+    }
+    // timeLost() does not hide a jump
+    {
+        StatusSlots s(6, 18);
+        uint32_t T = utc(2026, 12, 2, 18, 0, 0);
+        s.largeJump(T, 1000);
+        s.timeLost();
+        CHECK(s.largeJump(T + 5 * 86400, 3601000));
+    }
+    // Phone correction below 3 h back over the hour: memory stays, no duplicate
+    {
+        Board b;
+        uint32_t T = utc(2026, 12, 2, 18, 0, 0);
+        b.own = T - 120;
+        b.minute(0, 0);
+        CHECK(b.minute(60000, 0));
+        b.own = T - 7200;
+        int n = 0;
+        for (int i = 2; i < 300; i++)
+            n += b.minute(i * 60000, 0);
+        CHECK(n == 0 && b.jumps == 0);
     }
     printf("%d checks, %d failed\n", total, failed);
     return failed != 0;

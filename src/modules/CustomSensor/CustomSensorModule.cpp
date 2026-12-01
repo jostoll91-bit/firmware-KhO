@@ -13,7 +13,7 @@
 CustomSensorModule::CustomSensorModule(const char *threadName) : concurrency::OSThread(threadName)
 {
 #if CUSTOM_SENSOR_TIME_SYNC
-    timeSync = new TimeSync(); // registers itself as a mesh module and lives forever
+    new TimeSync(); // registers itself as a mesh module and lives forever
 #endif
 }
 
@@ -131,12 +131,11 @@ void CustomSensorModule::handleSchedule()
         LOG_INFO("%s: time valid, schedule active (%02d:00 and %02d:00 Europe/Berlin)", CUSTOM_SENSOR_NAME,
                  CUSTOM_SENSOR_STATUS_HOUR_A, CUSTOM_SENSOR_STATUS_HOUR_B);
     }
-#if CUSTOM_SENSOR_TIME_SYNC
-    if (timeSync->takeOverride()) {
+    // Must see every clock change, whoever made it (phone, TimeSync): checked on every run.
+    if (slots.largeJump(utc, millis())) {
         slots.forgetSent();
         LOG_WARN("%s: large clock correction, sent status slots forgotten (a duplicate status is possible)", CUSTOM_SENSOR_NAME);
     }
-#endif
     if (slots.due(utc)) {
         if (sendReport("Status:"))
             slots.markSent();
