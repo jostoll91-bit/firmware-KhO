@@ -40,11 +40,11 @@ int main()
     CHECK(!phoneRecent(1000 + PHONE_HOLD_MS, 1000));
     CHECK(phoneRecent(500, UINT32_MAX - 500));
 
-    // 5 s and 3 h borders, both directions
+    // 30 s and 3 h borders, both directions
     for (int s = -1; s <= 1; s += 2) {
         CHECK(one(T + s * 0, T) == Decision::KEEP);
-        CHECK(one(T + s * 4, T) == Decision::KEEP);
-        CHECK(one(T + s * 5, T) == Decision::CORRECT);
+        CHECK(one(T + s * 29, T) == Decision::KEEP);
+        CHECK(one(T + s * 30, T) == Decision::CORRECT);
         CHECK(one(T + s * 10800, T) == Decision::CORRECT);
         CHECK(one(T + s * 10801, T) == Decision::OUTLIER);
     }

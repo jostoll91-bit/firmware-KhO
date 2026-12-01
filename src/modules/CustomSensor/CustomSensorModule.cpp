@@ -2,7 +2,6 @@
 
 #if CUSTOM_SENSOR_TRAP || CUSTOM_SENSOR_WIND
 
-#include "BerlinTime.h"
 #include "MeshService.h"
 #include "PowerStatus.h"
 #include "RTC.h"
@@ -111,7 +110,7 @@ void CustomSensorModule::handleSchedule()
         lastStatusMs = millis(); // the fallback interval counts from here
     }
 
-    // 0 while the time is not valid. Mesh time only comes from GPS positions (solar node).
+    // 0 while the time is not valid. Mesh time: see TimeSync.
     uint32_t utc = getValidTime(RTCQualityFromNet);
     if (utc == 0) {
         if (timeMode != 0) {
@@ -119,7 +118,7 @@ void CustomSensorModule::handleSchedule()
             LOG_INFO("%s: no valid time, fallback every %lu h", CUSTOM_SENSOR_NAME,
                      (unsigned long)(CUSTOM_SENSOR_FALLBACK_INTERVAL_MS / 3600000UL));
         }
-        lastSlot = -1;
+        slots.timeLost();
         if ((uint32_t)(millis() - lastStatusMs) >= CUSTOM_SENSOR_FALLBACK_INTERVAL_MS) {
             sendReport("Status:");
             lastStatusMs = millis();
@@ -127,32 +126,15 @@ void CustomSensorModule::handleSchedule()
         return;
     }
 
-    // Local Berlin time -> index of the last passed status time ("slot"), two per day.
-    uint32_t local = utc + berlintime::berlinOffsetSecs(utc);
-    int32_t day = (int32_t)(local / 86400);
-    uint32_t sec = local % 86400;
-    int32_t slot;
-    if (sec >= CUSTOM_SENSOR_STATUS_HOUR_B * 3600UL)
-        slot = day * 2 + 1;
-    else if (sec >= CUSTOM_SENSOR_STATUS_HOUR_A * 3600UL)
-        slot = day * 2;
-    else
-        slot = (day - 1) * 2 + 1;
-
-    if (lastSlot == -1) {
-        // Time just became valid: remember the current slot, do not catch up on missed times.
-        lastSlot = slot;
-        if (timeMode != 1) {
-            timeMode = 1;
-            LOG_INFO("%s: time valid, schedule active (%02d:00 and %02d:00 Europe/Berlin)", CUSTOM_SENSOR_NAME,
-                     CUSTOM_SENSOR_STATUS_HOUR_A, CUSTOM_SENSOR_STATUS_HOUR_B);
-        }
-    } else if (slot > lastSlot) {
-        lastSlot = slot;
-        sendReport("Status:");
+    if (timeMode != 1) {
+        timeMode = 1;
+        LOG_INFO("%s: time valid, schedule active (%02d:00 and %02d:00 Europe/Berlin)", CUSTOM_SENSOR_NAME,
+                 CUSTOM_SENSOR_STATUS_HOUR_A, CUSTOM_SENSOR_STATUS_HOUR_B);
+    }
+    if (slots.due(utc)) {
+        if (sendReport("Status:"))
+            slots.markSent();
         lastStatusMs = millis();
-    } else if (slot < lastSlot) {
-        lastSlot = slot; // clock jumped back: just follow, no message
     }
 }
 

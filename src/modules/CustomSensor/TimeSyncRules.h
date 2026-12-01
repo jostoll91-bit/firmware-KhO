@@ -10,7 +10,7 @@ namespace timesync
 {
 
 constexpr uint32_t MAX_DIFF_SECS = 3 * 3600UL; // larger deviations are outliers
-constexpr uint32_t MIN_DIFF_SECS = 5;          // smaller deviations leave the clock alone
+constexpr uint32_t MIN_DIFF_SECS = 30;         // smaller deviations leave the clock alone
 constexpr uint32_t CONSISTENT_SECS = 60;       // tolerance between consecutive outliers
 constexpr uint8_t CONSISTENT_COUNT = 3;        // this many consistent outliers win
 constexpr uint32_t PHONE_HOLD_MS = 24 * 3600 * 1000UL;

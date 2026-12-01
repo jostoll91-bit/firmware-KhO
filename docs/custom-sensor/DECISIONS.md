@@ -140,6 +140,10 @@ Kurz und mit Begründung. Basis: Firmware v2.7.26, Board `seeed_xiao_nrf52840_ki
 - **3-h-Grenze mit Ausnahme:** Einzelne Ausreißer werden verworfen. Drei aufeinanderfolgende, untereinander konsistente
   (±60 s, verglichen mit dem ersten und dem vorherigen) werden übernommen. Sonst bliebe eine falsche erste Zeit bis zum
   Neustart bestehen.
-- **Unter 5 s kein Nachstellen**, damit die Uhr um 06/18 Uhr nicht zurückspringt und doppelt meldet.
+- **Unter 30 s kein Nachstellen** (Nutzer, vorher 5 s): Weitergeleitete Pakete kommen mehrere Sekunden später an, und
+  für 06/18 reicht minutengenau.
+- **Gesendete 06/18-Slots werden einzeln gemerkt** (32 Stück, 16 Tage, im RAM), damit kein Uhrsprung eine Meldung
+  wiederholt. Kein „höchster Slot“: Nach einer falschen Zeit in der Zukunft blieben sonst die echten Meldungen aus.
+  Als gesendet zählt nur, was wirklich abgesetzt wurde.
 - **`SinglePortModule` statt `ProtobufModule`**, weil Letzteres nicht lesbare Pakete für alle anderen Module stoppt.
 - **Board vor dem Flashen per USB-Seriennummer bestimmen** (DEVLOG), weil Falle und Windboard am Port gleich aussehen.

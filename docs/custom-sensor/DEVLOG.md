@@ -396,4 +396,27 @@ erst nach dem Commit feststeht.
 ## 2026-12-01 – Weg A Schritt 2: Übernahme am Windboard gebaut
 - Schalter im Wind-Env auf `CUSTOM_SENSOR_TIME_SYNC=2`. Falle weiter ohne Schalter (aus).
 - Größe im DEVLOG-Eintrag zu Schritt 1 (Wind 728 360 B, Falle 726 344 B). **Nicht geflasht**, wartet auf OK.
+- Commit: `67c19b50a`.
+
+## 2026-12-01 – Weg A Schritt 2: Übernahme am Windboard geflasht
+- Seriennummer vorher geprüft (`EF0620E908252CC0`), Flash OK (13:50, Stand `67c19b50a`, noch mit 5-s-Grenze). Keine App.
+- Mitschnitt mit PC-Zeit bis ca. 18:01, Log (temporär):
+  `/tmp/claude-1000/-home-johannes-projects-meshtastic-firmware/29bb8571-2efd-4081-8205-a1d14e68d5e6/scratchpad/timesync2.log`
+- Ergebnis steht noch aus. Commits bis `67c19b50a` sind gepusht.
+
+## 2026-12-01 – Weg A Schritt 2b: Slot nie doppelt, Grenze 30 s (gebaut)
+- Befund: `handleSchedule()` merkte sich nur den zuletzt durchlaufenen Slot und folgte Rücksprüngen. Ein Rücksprung über
+  06:00 oder 18:00 hätte die Statusmeldung doppelt gesendet.
+- Neu: `StatusSlots.h` (Slot-Logik aus `CustomSensorModule.cpp` herausgezogen) merkt sich die letzten 32 gesendeten Slots.
+- `MIN_DIFF_SECS` 5 → 30 s (`TimeSyncRules.h`).
+- PC-Tests: `test_status_slots.cpp` 297 Prüfungen, 0 Fehler (u. a. Rücksprung 1 s bis 3 h genau über 06:00 und 18:00,
+  Sommer/Winter, ein Jahr Normalbetrieb). Gegenprobe ohne Gedächtnis: 57 Fehler, wie erwartet.
+  `test_timesync_rules.cpp` 78 Prüfungen, 0 Fehler (Grenze jetzt 29/30 s).
+- Größe (Flash, statisches RAM gleich; das Gedächtnis liegt auf dem Heap, 32 x 4 B = 128 B):
+
+  | | vorher | nachher | Differenz |
+  |---|---|---|---|
+  | Falle (Zeit-Schalter aus) | 726 344 B | 726 472 B | **+128 B** |
+  | Wind (Schalter 2) | 728 360 B | 728 472 B | **+112 B** |
+- **Nicht geflasht.**
 - Commit: dieser Commit (Hash im nächsten Eintrag).

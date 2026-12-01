@@ -8,6 +8,7 @@
 #error "Only one custom sensor module per build: CUSTOM_SENSOR_TRAP or CUSTOM_SENSOR_WIND"
 #endif
 
+#include "StatusSlots.h"
 #include "concurrency/OSThread.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -137,8 +138,8 @@ class CustomSensorModule : protected concurrency::OSThread
     bool bootReportPending = false; // start message not sent yet
     uint32_t bootReportDueMs = 0;   // millis() when the start message is due
     uint32_t lastStatusMs = 0;      // millis() of the last start/status message (0 = boot)
-    int32_t lastSlot = -1;          // last passed schedule slot, -1 = no valid time (yet)
-    int8_t timeMode = -1;           // for logging only: -1 unknown, 0 fallback, 1 schedule
+    StatusSlots slots{CUSTOM_SENSOR_STATUS_HOUR_A, CUSTOM_SENSOR_STATUS_HOUR_B}; // never reports a slot twice
+    int8_t timeMode = -1; // for logging only: -1 unknown, 0 fallback, 1 schedule
 
     bool measuring = false;    // periodic mode: a measurement window is running
     uint32_t nextCycleMs = 0;  // periodic mode: millis() when the next window starts

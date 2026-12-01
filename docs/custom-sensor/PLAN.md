@@ -239,7 +239,7 @@ bestehenden Knoten. **Vor jedem Flashen fragen.**
 2. Vor `BUILD_EPOCH` oder mehr als 40 Jahre danach: verwerfen (`INVALID`).
 3. App-Zeit jünger als 24 h: nur loggen (`PHONE_RECENT`).
 4. Noch keine Zeit: übernehmen (`FIRST`).
-5. Abweichung bis 3 h: übernehmen (`CORRECT`), unter 5 s nichts tun (`KEEP`).
+5. Abweichung bis 3 h: übernehmen (`CORRECT`), unter 30 s nichts tun (`KEEP`).
 6. Abweichung über 3 h: nur loggen (`OUTLIER`, WARN). Das dritte von 3 aufeinanderfolgenden, untereinander konsistenten
    (±60 s nach Abzug der verstrichenen Zeit) wird übernommen (`OVERRIDE`, WARN). Jedes andere Ergebnis bricht die Serie ab.
 
@@ -248,7 +248,8 @@ bestehenden Knoten. **Vor jedem Flashen fragen.**
    Abweichung = `t` minus PC-Stempel. Weiter nur, wenn jede Abweichung ≤ 10 s, sonst vorlegen.
 2. **Übernahme am Windboard:** Schalter 2, fragen, flashen, ohne App. Erwartet: Zeit nach ≤ ca. 1 h, Log zeigt Uhrzeit statt
    `??:??:??`, 30-min-Takt bleibt.
-3. **Falle:** bis dahin Schalter 0 und Größe unverändert. Dann Schalter 2, bauen, messen, fragen, flashen. Test:
+   **2b (freigegeben, gebaut):** Slot-Gedächtnis gegen doppelte 06/18-Meldung, Grenze 5 s → 30 s.
+3. **Falle:** bis dahin Schalter 0 (Größe nur durch 2b geändert). Dann Schalter 2, bauen, messen, fragen, flashen. Test:
    Start-Meldung, Magnet weg/hin, `schedule active` ohne App, Status um 18:00 oder 06:00.
 4. **Abschluss:** Doku. Pushen nur auf Wunsch.
 
