@@ -228,7 +228,7 @@ Jeder Knoten, der 1–3 erfüllt, dient als Zeitquelle.
 ## Reihenfolge
 A → B → C. C läuft über Nacht auf der 30-min-Endversion und misst so zugleich den Dauerbetrieb.
 
-# Plan vom 2026-12-01 (freigegeben): Uhrzeit aus Gateway-Telemetrie (Weg A)
+# Plan vom 2026-12-01 (freigegeben, abgeschlossen 2026-12-02): Uhrzeit aus Gateway-Telemetrie (Weg A)
 
 Empfänger in `src/modules/CustomSensor/` (`TimeSync.*`, `TimeSyncRules.h`), gemeinsam für alle Sensoren. Schalter
 `CUSTOM_SENSOR_TIME_SYNC`: 0 aus (Standard), 1 nur Log, 2 übernehmen. Keine Upstream-Datei, keine Einstellung an
@@ -253,6 +253,6 @@ bestehenden Knoten. **Vor jedem Flashen fragen.**
    **2d (freigegeben, gebaut):** Leeren bei jeder Korrektur über 3 h, auch App-Zeit (`largeJump()`), ersetzt 2c.
 3. **Falle** (bestanden ✅): bis dahin Schalter 0 (Größe nur durch 2b–2d geändert). Dann Schalter 2, bauen, messen, fragen, flashen. Test:
    Start-Meldung, Magnet weg/hin, `schedule active` ohne App, Status um 18:00 oder 06:00.
-4. **Abschluss:** Doku. Pushen nur auf Wunsch.
+4. **Abschluss** (erledigt ✅): Doku. Pushen nur auf Wunsch.
 
 Flash-Kosten je Schritt messen, über 4 kB anhalten und fragen.

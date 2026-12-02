@@ -493,6 +493,17 @@ erst nach dem Commit feststeht.
 - 12 von 12 erwarteten Gateway-Paketen (19:09 bis 06:09): 1× `FIRST`, 11× `KEEP`. `t` minus PC −2,2 bis −4,9 s,
   eigene Uhr minus `t` 0 bis +2 s. Kein `CORRECT`, `OUTLIER`, `OVERRIDE`, kein `forgotten`.
 - **06:00:22 Status genau einmal:** `Falle Status: OFFEN | Akku 76% 3.95V` (Akkuwert im USB-Betrieb Rauschen).
-- **Schritt 3 bestanden ✅.** Ankunft des 06:00-Status per ntfy: Bestätigung des Nutzers steht noch aus.
+- **Schritt 3 bestanden ✅.** Nutzer bestätigt: um 06:00 genau **ein** ntfy-Push.
 - Nebenbei: `serlog.py` gibt beim Start eine Python-`SyntaxWarning` aus (`\[` im Hilfetext), ohne Auswirkung.
+- Commit: `effaaa19f`.
+
+## 2026-12-02 – Weg A Schritt 4: Abschluss
+- Weg A ist fertig. Die Falle bekommt die Uhrzeit ohne App aus der stündlichen Gateway-Telemetrie: erste Zeit nach
+  ≤ ca. 1 h, Abweichung 2–5 s, 06:00-Status genau einmal (Schritt 3). Windboard: Übernahme bestanden (Schritt 2), läuft aber
+  noch mit dem älteren Stand und ist außer Betrieb (OPEN.md).
+- Am Gerät nur `FIRST` und `KEEP` gesehen. `CORRECT`, `OUTLIER`, `OVERRIDE`, `PHONE_RECENT` und das Leeren des
+  Slot-Gedächtnisses sind nur per PC-Test geprüft.
+- Commits bis `effaaa19f` gepusht (auf Wunsch).
+- `serlog.py`: `SyntaxWarning` behoben (Hilfetext als Raw-String), nur Text, keine Funktionsänderung.
+- CLAUDE.md: Zeile „Zeitquelle“ an den Stand angepasst.
 - Commit: dieser Commit (Hash im nächsten Eintrag).

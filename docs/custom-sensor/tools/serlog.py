@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture the Meshtastic serial log for a fixed time, surviving board resets.
+r"""Capture the Meshtastic serial log for a fixed time, surviving board resets.
 
 `pio device monitor` needs an interactive terminal, so it cannot be used from scripts.
 Usage (PlatformIO's Python ships pyserial):

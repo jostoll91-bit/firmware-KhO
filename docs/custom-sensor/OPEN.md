@@ -5,13 +5,14 @@
   nächsten Inbetriebnahme den aktuellen Stand flashen** (Seriennummer `EF0620E908252CC0` prüfen, vorher fragen).
 
 1. **Weg A (PLAN.md, letzter Abschnitt):** Schritt 2 ist bestanden (DEVLOG).
-   Schritt 2b–2d (Slot-Gedächtnis, 30 s, Leeren bei Korrektur über 3 h) läuft auf der Falle, noch nicht auf dem Windboard. Schritt 3 (Falle) ist bestanden (DEVLOG 2026-12-02). Offen: Schritt 4 (Abschluss), Windboard nachziehen (oben). Keine App, API oder CLI.
+   Schritt 2b–2d (Slot-Gedächtnis, 30 s, Leeren bei Korrektur über 3 h) läuft auf der Falle, noch nicht auf dem Windboard. Schritt 3 (Falle) und 4 (Abschluss) sind erledigt (DEVLOG 2026-12-02). Offen: Windboard nachziehen (oben). Keine App, API oder CLI.
 2. Wenn das Windboard wieder läuft: `d≈0` (Spitze auf Delle) und `d=ERR` testen (noch offen).
 3. Ebenso HA für den Wind einrichten (`homeassistant-wind-example.yaml`) und testen.
 
 ## Uhrzeit
-- Diagnose abgeschlossen (DEVLOG 2026-12-01). Bis Weg A läuft, kommt die Zeit nur von der App, nach Neustart ohne App
-  meldet die Falle alle 6 h statt 06/18.
+- Weg A ist fertig (DEVLOG 2026-12-02): Die Zeit kommt aus der Gateway-Telemetrie, die App ist nicht mehr nötig.
+- Am Gerät noch nie gesehen: `CORRECT`, `OUTLIER`, `OVERRIDE`, `PHONE_RECENT`, Leeren des Slot-Gedächtnisses (nur PC-Tests).
+  Bei Gelegenheit im Log darauf achten, besonders nach WLAN- oder NTP-Ausfall am Gateway.
 - Nach einem Neustart gilt bis zum ersten Telemetrie-Paket (bis ca. 1 h, bei Verlust länger) der 6-h-Takt. Eine dabei
   verpasste 06/18-Meldung wird nicht nachgeholt, der 13-h-Lebenszeichen-Alarm in HA kann fälschlich auslösen.
 - Telemetrie verrät die Zeitqualität nicht. Hat das Gateway eine falsche Zeit, ist die erste Übernahme falsch. Korrektur:

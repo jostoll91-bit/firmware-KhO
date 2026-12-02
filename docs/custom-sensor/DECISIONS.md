@@ -150,3 +150,5 @@ Kurz und mit Begründung. Basis: Firmware v2.7.26, Board `seeed_xiao_nrf52840_ki
   in den Zeitquellen, damit keine Quelle vergessen wird. Bis 3 h bleibt es, sonst käme die Dopplung zurück.
 - **`SinglePortModule` statt `ProtobufModule`**, weil Letzteres nicht lesbare Pakete für alle anderen Module stoppt.
 - **Board vor dem Flashen per USB-Seriennummer bestimmen** (DEVLOG), weil Falle und Windboard am Port gleich aussehen.
+- **Ergebnis (2026-12-02):** Weg A ist im Fallen- und im Wind-Build eingeschaltet (`CUSTOM_SENSOR_TIME_SYNC=2` im
+  Fallen-Env, Wind erbt). Die App bleibt eine zusätzliche Zeitquelle.

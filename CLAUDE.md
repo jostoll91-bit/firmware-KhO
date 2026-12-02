@@ -41,7 +41,7 @@ Senden/Zeitplan/Batterie (gemeinsam), aber nicht überengineeren.
 - Bei Zustandswechsel sofort Meldung (Mindestabstand 10 s, dann nur Endzustand)
 - Statusmeldung 2x täglich: 06:00 und 18:00 Europe/Berlin
 - Ohne gültige Zeit: Statusmeldung alle 6 h ab Boot
-- Zeitquelle: Solarknoten hat GPS, Zeit kommt per Mesh
+- Zeitquelle: Telemetrie des Gateways per Mesh (Weg A, `CUSTOM_SENSOR_TIME_SYNC`, siehe unten), zusätzlich die App
 - Inhalt: Zustand + Batteriestand (ohne Batterie: "USB" statt Prozent/Volt)
 - Zeitstempel "letztes Auslösen": NICHT in v1
 - Ausgabe: Textnachricht (TEXT_MESSAGE_APP), Broadcast, Primary-Channel
