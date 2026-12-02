@@ -506,4 +506,12 @@ erst nach dem Commit feststeht.
 - Commits bis `effaaa19f` gepusht (auf Wunsch).
 - `serlog.py`: `SyntaxWarning` behoben (Hilfetext als Raw-String), nur Text, keine Funktionsänderung.
 - CLAUDE.md: Zeile „Zeitquelle“ an den Stand angepasst.
+- Commit: `75275bebe`.
+
+## 2026-12-02 – Windboard auf aktuellen Stand geflasht
+- Seriennummer `EF0620E908252CC0` im Befehl geprüft, Flash OK (18:04, Stand `75275bebe`, 2.7.26.75275be, 728 712 B).
+  Keine App, API oder CLI.
+- Kurzer Mitschnitt (4 min): Start ohne Fehler im Modul, erstes Fenster nach 61 s, `60/60 valid, d=60`, Meldung
+  `WIND d=60 bat=80%` gesendet. Uhrzeit kommt mit dem nächsten Gateway-Paket (gegen xx:09), nicht mitgeschnitten.
+- Damit laufen Falle und Windboard auf demselben Stand (Schalter 2, Slot-Gedächtnis, 30-s-Grenze).
 - Commit: dieser Commit (Hash im nächsten Eintrag).
