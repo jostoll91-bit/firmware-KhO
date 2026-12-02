@@ -1,11 +1,11 @@
 # Offene Punkte und Ideen
 
-## Wiederaufnahme (Stand 2026-12-01)
+## Wiederaufnahme (Stand 2026-12-02)
 - **Windboard ist vorerst außer Betrieb.** Darauf ist noch `67c19b50a` (Weg A Schritt 2, 5-s-Grenze, ohne 2b–2d). **Vor der
   nächsten Inbetriebnahme den aktuellen Stand flashen** (Seriennummer `EF0620E908252CC0` prüfen, vorher fragen).
 
 1. **Weg A (PLAN.md, letzter Abschnitt):** Schritt 2 ist bestanden (DEVLOG).
-   Schritt 2b–2d (Slot-Gedächtnis, 30 s, Leeren bei Korrektur über 3 h) läuft auf der Falle, noch nicht auf dem Windboard. Schritt 3 (Falle) ist geflasht, Mitschnitt bis 2026-12-02 ca. 06:43 (Pfad im DEVLOG), dann auswerten. Keine App, API oder CLI.
+   Schritt 2b–2d (Slot-Gedächtnis, 30 s, Leeren bei Korrektur über 3 h) läuft auf der Falle, noch nicht auf dem Windboard. Schritt 3 (Falle) ist bestanden (DEVLOG 2026-12-02). Offen: Schritt 4 (Abschluss), Windboard nachziehen (oben). Keine App, API oder CLI.
 2. Wenn das Windboard wieder läuft: `d≈0` (Spitze auf Delle) und `d=ERR` testen (noch offen).
 3. Ebenso HA für den Wind einrichten (`homeassistant-wind-example.yaml`) und testen.
 

@@ -484,5 +484,15 @@ erst nach dem Commit feststeht.
   einem anderen Knoten weitergeleitet (implizites ACK nach 2–6 s, auch bei der Start-Meldung). Kein Neustart.
 - Nutzer bestätigt: Start-Meldung, `ZU` und `OFFEN` kamen **als ntfy-Push über HA** an. MQTT/HA-Ankunft der Falle damit belegt ✅.
 - Windboard ist vorerst außer Betrieb (OPEN.md).
-- Offen: erste Uhrzeit, `schedule active`, Status 06:00.
+- Commit: `5500acc8a`.
+
+## 2026-12-02 – Weg A Schritt 3: Falle über Nacht ausgewertet, bestanden
+- Mitschnitt 2026-12-01 18:30 bis 2026-12-02 06:43 ohne App, kein Neustart (`Reset reason` nur beim Flash).
+- 19:09:49 `timesync ... -> FIRST` (`t` minus PC −2,5 s), 34 s später `time valid, schedule active (06:00 and 18:00 ...)`.
+  Kein nachgeholter 18:00-Status.
+- 12 von 12 erwarteten Gateway-Paketen (19:09 bis 06:09): 1× `FIRST`, 11× `KEEP`. `t` minus PC −2,2 bis −4,9 s,
+  eigene Uhr minus `t` 0 bis +2 s. Kein `CORRECT`, `OUTLIER`, `OVERRIDE`, kein `forgotten`.
+- **06:00:22 Status genau einmal:** `Falle Status: OFFEN | Akku 76% 3.95V` (Akkuwert im USB-Betrieb Rauschen).
+- **Schritt 3 bestanden ✅.** Ankunft des 06:00-Status per ntfy: Bestätigung des Nutzers steht noch aus.
+- Nebenbei: `serlog.py` gibt beim Start eine Python-`SyntaxWarning` aus (`\[` im Hilfetext), ohne Auswirkung.
 - Commit: dieser Commit (Hash im nächsten Eintrag).
